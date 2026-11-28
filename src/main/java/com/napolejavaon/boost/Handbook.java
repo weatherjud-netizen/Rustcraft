@@ -78,7 +78,15 @@ public final class Handbook {
                 "• KryptonWrapper — обёртка/прослойка для запуска, не сам рендер; улучшает совместимость.\n\n" +
                 "ИТОГ (честно): сообщество в 2025–2026 чаще всего называет ЛУЧШИМ MobileGlues — за стабильность, " +
                 "актуальность и FPS/совместимость. ANGLE — надёжная альтернатива №2. На старом железе — GL4ES. " +
-                "Holy/Zink — для экспериментов и топовых устройств."),
+                "Holy/Zink — для экспериментов и топовых устройств.\n\n" +
+                "ССЫЛКИ (это адреса сайтов, НЕ нажимай их в игре — скопируй и открой в браузере):\n" +
+                "Ссылка MobileGlues: https://github.com/MobileGL-Dev/MobileGlues-release\n" +
+                "Ссылка ANGLE: https://github.com/google/angle\n" +
+                "Ссылка Holy: https://github.com/HolyMC\n" +
+                "Ссылка LTW: https://github.com/jsjsjwieje658-spec/LTW\n" +
+                "Ссылка GL4ES: https://github.com/ptitSeb/gl4es\n" +
+                "Ссылка Zink: https://gitlab.freedesktop.org/mesa/zink\n" +
+                "Качай ТОЛЬКО с этих официальных GitHub/сайтов."),
 
             s("Рендеры и настройки для ПК",
                 "На ПК рендер:\n- Нативный OpenGL (без трансляции) — самый быстрый.\n" +
