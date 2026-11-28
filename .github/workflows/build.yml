@@ -1,0 +1,74 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [ "**" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Build release APK
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Sign APK
+        id: sign
+        run: |
+          if [ -z "${{ secrets.KEYSTORE_BASE64 }}" ]; then
+            echo "No keystore secret; using debug-style unsigned release output."
+            cp app/build/outputs/apk/release/app-release-unsigned.apk Rustcraft-1.0.0.apk 2>/dev/null || cp app/build/outputs/apk/release/*.apk Rustcraft-1.0.0.apk
+          else
+            echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > keystore.jks
+            jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \
+              -keystore keystore.jks -storepass "${{ secrets.KEYSTORE_PASS }}" \
+              -signedjar Rustcraft-1.0.0.apk \
+              app/build/outputs/apk/release/app-release-unsigned.apk \
+              "${{ secrets.KEYSTORE_ALIAS }}"
+          fi
+          ls -la Rustcraft-1.0.0.apk
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rustcraft-APK
+          path: Rustcraft-1.0.0.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-${{ github.run_number }}
+          name: Rustcraft 1.0.0 (by NapoleonJavaON)
+          body: |
+            Rustcraft — Minecraft Java launcher for Android.
+            Author: NapoleonJavaON
+
+            - Offline & Microsoft (device code) accounts
+            - Version manifest + full asset/library download
+            - Configurable RAM, modern + legacy launch args
+          files: Rustcraft-1.0.0.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
