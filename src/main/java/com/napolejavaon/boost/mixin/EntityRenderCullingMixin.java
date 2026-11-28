@@ -20,7 +20,7 @@ public abstract class EntityRenderCullingMixin {
     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
     private void rustcraft$cull(Entity entity, Frustum frustum, double x, double y, double z,
                                 CallbackInfoReturnable<Boolean> cir) {
-        if (!BoostConfig.cullEntities) return;
+        if (!BoostConfig.enabled || !BoostConfig.cullEntities) return;
         double dx = entity.getX() - x;
         double dy = entity.getY() - y;
         double dz = entity.getZ() - z;

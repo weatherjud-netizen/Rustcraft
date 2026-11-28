@@ -21,7 +21,7 @@ public abstract class ParticleLimitMixin {
     @Inject(method = "addParticle(Lnet/minecraft/client/particle/Particle;)Lnet/minecraft/client/particle/Particle;",
             at = @At("HEAD"), cancellable = true)
     private void rustcraft$reduce(Particle particle, CallbackInfoReturnable<Particle> cir) {
-        if (!BoostConfig.limitParticles) return;
+        if (!BoostConfig.enabled || !BoostConfig.limitParticles) return;
         // Drop roughly (maxParticles-scaled) fraction; lower max -> more aggressive.
         int max = BoostConfig.maxParticles;
         if (max <= 0) { cir.setReturnValue(null); return; }

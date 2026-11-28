@@ -2,53 +2,82 @@ package com.napolejavaon.boost;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.GameOptions;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * Rustcraft Boost — client entrypoint and the "combine" that stacks every
- * performance tweak for a hard FPS boost on Android.
+ * performance tweak for a hard FPS boost.
  *
- * Designed to NOT conflict with Sodium / Lithium: it only flips vanilla
- * GameOptions and uses culling/particle mixins that other mods don't touch.
+ * Works WITH Sodium/Lithium: when Sodium is present and "respectSodium" is on,
+ * we do NOT touch the vanilla view distance (Sodium owns it) and skip the
+ * dynamic render-distance controller. All toggles are reflected in the
+ * in-game settings screen (default key: G).
  *
  * Author: NapoleonJavaON
  */
 public class RustcraftBoostClient implements ClientModInitializer {
 
     private static int tickCounter = 0;
-    private static int currentDistance = 8;
+    private static KeyBinding openKey;
 
     @Override
     public void onInitializeClient() {
-        // Apply static option tweaks once the client is ready.
+        BoostConfigStore.load();
+
+        openKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.rustcraft_boost.open",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_G,
+                "category.rustcraft_boost"
+        ));
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (openKey.wasPressed()) {
+                client.setScreen(new BoostSettingsScreen(client.currentScreen));
+            }
             if (client.world == null) return;
+            if (!BoostConfig.enabled) return;
             applyOptions(client.options);
-            if (BoostConfig.dynamicRenderDistance) {
+            if (BoostConfig.dynamicRenderDistance && !sodiumOwnsDistance()) {
                 tickCounter++;
                 if (tickCounter % 40 == 0) adjustRenderDistance(client);
             }
         });
     }
 
+    private boolean sodiumOwnsDistance() {
+        return BoostConfig.respectSodium && BoostConfigStore.isSodiumLoaded();
+    }
+
     private void applyOptions(GameOptions o) {
-        // Cloud + shadow + biome-blend reductions are stable across 1.21.x.
         if (BoostConfig.disableClouds) o.getCloudRenderMode().setValue(net.minecraft.client.option.CloudRenderMode.OFF);
-        o.getEntityShadows().setValue(false);
-        o.getBiomeBlendRadius().setValue(0);
+        if (BoostConfig.disableEntityShadows) o.getEntityShadows().setValue(false);
+        if (BoostConfig.minimizeBiomeBlend) o.getBiomeBlendRadius().setValue(0);
+        if (BoostConfig.minimalParticles && o.getParticles().getValue() != net.minecraft.client.option.ParticlesMode.MINIMAL) {
+            o.getParticles().setValue(net.minecraft.client.option.ParticlesMode.MINIMAL);
+        }
+        if (BoostConfig.reduceEntityDistance && o.getEntityDistanceScaling().getValue() > 0.5) {
+            o.getEntityDistanceScaling().setValue(0.5);
+        }
+        if (BoostConfig.lowMipmap && o.getMipmapLevels().getValue() > 0) {
+            o.getMipmapLevels().setValue(0);
+        }
     }
 
     private void adjustRenderDistance(MinecraftClient client) {
         int fps = client.getCurrentFps();
         int rd = client.options.getViewDistance().getValue();
+        int next = rd;
         if (fps < BoostConfig.targetFps && rd > BoostConfig.minRenderDistance) {
-            currentDistance = Math.max(BoostConfig.minRenderDistance, rd - 1);
+            next = Math.max(BoostConfig.minRenderDistance, rd - 1);
         } else if (fps > BoostConfig.targetFps * 1.3 && rd < BoostConfig.maxRenderDistance) {
-            currentDistance = Math.min(BoostConfig.maxRenderDistance, rd + 1);
-        } else {
-            return;
+            next = Math.min(BoostConfig.maxRenderDistance, rd + 1);
         }
-        client.options.getViewDistance().setValue(currentDistance);
+        if (next != rd) client.options.getViewDistance().setValue(next);
     }
 }

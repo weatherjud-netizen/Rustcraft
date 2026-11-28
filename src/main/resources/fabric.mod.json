@@ -3,7 +3,7 @@
   "id": "rustcraft_boost",
   "version": "${version}",
   "name": "Rustcraft Boost",
-  "description": "Extreme FPS boost for Minecraft on Android: entity culling, particle limits, fast graphics, fog/clouds off, dynamic render distance. Author: NapoleonJavaON",
+  "description": "Rustcraft Boost is an all-in-one FPS boost mod for Minecraft on Android and PC (Fabric 1.21.4). It combines entity culling, particle reduction, fast graphics, clouds/shadows off, minimal particles, reduced entity distance, low mipmap and a dynamic render-distance controller that targets your FPS. Works alongside Sodium and Lithium: when Sodium is present it leaves the view distance to Sodium and reflects that in the in-game settings (key G). Open configuration in-game, no extra menu mod required. Author: NapoleonJavaON",
   "authors": ["NapoleJavaON"],
   "contact": {
     "homepage": "https://github.com/weatherjud-netizen/Rustcraft"
