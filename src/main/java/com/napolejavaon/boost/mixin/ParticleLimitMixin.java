@@ -7,28 +7,26 @@ import net.minecraft.util.math.random.Random;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Reduces particle load by probabilistically dropping a fraction of new
- * particles. Bounded and stateless -> cannot permanently break particles and
- * does not touch Sodium/Lithium code paths.
+ * particles. Targets the void addParticle(Particle) used in 1.21.4.
+ * Lenient (require = 0) so it never crashes if the mapping differs.
  * Author: NapoleonJavaON
  */
 @Mixin(ParticleManager.class)
 public abstract class ParticleLimitMixin {
 
-    @Inject(method = "addParticle(Lnet/minecraft/client/particle/Particle;)Lnet/minecraft/client/particle/Particle;",
+    @Inject(method = "addParticle(Lnet/minecraft/client/particle/Particle;)V",
             at = @At("HEAD"), cancellable = true, require = 0)
-    private void rustcraft$reduce(Particle particle, CallbackInfoReturnable<Particle> cir) {
+    private void rustcraft$reduce(Particle particle, CallbackInfo ci) {
         if (!BoostConfig.enabled || !BoostConfig.limitParticles) return;
-        // Drop roughly (maxParticles-scaled) fraction; lower max -> more aggressive.
         int max = BoostConfig.maxParticles;
-        if (max <= 0) { cir.setReturnValue(null); return; }
-        // keep probability: clamp between 25% and 100%
+        if (max <= 0) { ci.cancel(); return; }
         double keep = Math.max(0.25, Math.min(1.0, max / 4000.0));
         if (Random.create().nextDouble() > keep) {
-            cir.setReturnValue(null);
+            ci.cancel();
         }
     }
 }

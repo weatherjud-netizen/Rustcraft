@@ -35,8 +35,8 @@ public final class BoostConfig {
     public static boolean reduceSimulationDistance = true;
     public static int simulationDistance = 5;
 
-    // 9. Max FPS = target (cap runaway load)
-    public static boolean capMaxFps = true;
+    // 9. Max FPS = target (cap runaway load) - OFF by default (no hidden 60 cap)
+    public static boolean capMaxFps = false;
 
     // 10. View bobbing off
     public static boolean disableViewBobbing = true;

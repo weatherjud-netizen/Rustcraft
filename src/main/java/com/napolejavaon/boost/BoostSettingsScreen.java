@@ -6,16 +6,23 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.Text;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+
 /**
- * In-game settings screen for Rustcraft Boost. Open with the G key.
- * Profiles (Extreme / Balanced / Custom), per-boost toggles, numeric fields,
- * Sodium/Lithium status. Scrollable. Author: NapoleonJavaON
+ * In-game settings for Rustcraft Boost. Open with G.
+ * Fixes: toggles read LIVE value, scroll rebuilds, rows never overlap the
+ * bottom buttons (content is clipped + scrollable). Author: NapoleonJavaON
  */
 public class BoostSettingsScreen extends Screen {
 
     private final Screen parent;
     private int scroll = 0;
     private static final int ROW = 24;
+    private static final int TOP = 84;     // content start (below header+profiles)
+    private static final int BOTTOM_PAD = 84; // space reserved for bottom buttons
 
     private TextFieldWidget cullDist, maxParticles, targetFps;
 
@@ -29,22 +36,17 @@ public class BoostSettingsScreen extends Screen {
         int cx = this.width / 2;
         int left = cx - 100;
 
-        // Profile row (fixed at top).
-        int py = 46;
+        int py = 40;
         addDrawableChild(ButtonWidget.builder(profileText(BoostProfiles.Profile.EXTREME), b -> {
-            BoostProfiles.apply(BoostProfiles.Profile.EXTREME);
-            reload();
+            BoostProfiles.apply(BoostProfiles.Profile.EXTREME); reload();
         }).dimensions(left, py, 64, 20).build());
         addDrawableChild(ButtonWidget.builder(profileText(BoostProfiles.Profile.BALANCED), b -> {
-            BoostProfiles.apply(BoostProfiles.Profile.BALANCED);
-            reload();
+            BoostProfiles.apply(BoostProfiles.Profile.BALANCED); reload();
         }).dimensions(left + 68, py, 64, 20).build());
         addDrawableChild(ButtonWidget.builder(profileText(BoostProfiles.Profile.CUSTOM), b -> {
-            BoostProfiles.current = BoostProfiles.Profile.CUSTOM;
-            reload();
+            BoostProfiles.current = BoostProfiles.Profile.CUSTOM; reload();
         }).dimensions(left + 136, py, 64, 20).build());
 
-        // Task profiles row.
         int ty = py + 24;
         addDrawableChild(ButtonWidget.builder(taskText(TaskProfiles.Task.PVP), b -> {
             TaskProfiles.apply(TaskProfiles.Task.PVP); reload();
@@ -56,93 +58,71 @@ public class BoostSettingsScreen extends Screen {
             TaskProfiles.apply(TaskProfiles.Task.SPEEDRUN); reload();
         }).dimensions(left + 136, ty, 64, 20).build());
 
-        // Auto-Tune by hardware.
-        addDrawableChild(ButtonWidget.builder(Text.literal("Auto-Tune (по железу)"), b -> {
-            AutoTune.apply();
-            if (this.client != null && this.client.player != null) {
-                AutoTune.Device d = AutoTune.detect();
-                this.client.player.sendMessage(Text.literal(
-                        "[Rustcraft] Auto-Tune: " + d.tier() + " (RAM " + d.ramMb() + "MB, cores " + d.cores() + ")"), false);
-            }
-            reload();
+        addDrawableChild(ButtonWidget.builder(Text.literal("Auto-Tune"), b -> {
+            AutoTune.apply(); reload();
         }).dimensions(left, ty + 24, 200, 20).build());
 
         buildRows(left);
 
-        // Export / Import preset (clipboard).
+        // Bottom buttons (fixed, two tidy rows).
+        int by = this.height - 28;
+        // Row 1: Export / Import / HUD theme
         addDrawableChild(ButtonWidget.builder(Text.literal("Экспорт"), b -> {
             save();
             if (this.client != null) {
                 this.client.keyboard.setClipboard(BoostConfigStore.export());
-                if (this.client.player != null)
-                    this.client.player.sendMessage(Text.literal("[Rustcraft] Пресет скопирован в буфер (RCB1:…)"), false);
+                msg("Пресет скопирован (RCB1:…)");
             }
-        }).dimensions(left, this.height - 52, 96, 20).build());
+        }).dimensions(left, by, 64, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Импорт"), b -> {
             if (this.client != null) {
                 boolean ok = BoostConfigStore.importString(this.client.keyboard.getClipboard());
-                if (this.client.player != null)
-                    this.client.player.sendMessage(Text.literal(ok ? "[Rustcraft] Пресет импортирован" : "[Rustcraft] Ошибка импорта"), false);
+                msg(ok ? "Пресет импортирован" : "Ошибка импорта");
                 reload();
             }
-        }).dimensions(left + 104, this.height - 52, 96, 20).build());
-
-        // HUD theme cycle + share benchmark result.
-        addDrawableChild(ButtonWidget.builder(Text.literal("HUD тема: " + (BoostConfig.hudTheme + 1)), b -> {
-            BoostConfig.hudTheme = (BoostConfig.hudTheme + 1) % 3;
-            BoostConfigStore.save();
-            reload();
-        }).dimensions(left, this.height - 76, 96, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Поделиться"), b -> {
-            if (this.client != null) {
-                this.client.keyboard.setClipboard(Benchmark.shareLine());
-                if (this.client.player != null)
-                    this.client.player.sendMessage(Text.literal("[Rustcraft] Результат скопирован"), false);
-            }
-        }).dimensions(left + 104, this.height - 76, 96, 20).build());
-
-        addDrawableChild(ButtonWidget.builder(Text.literal("Save & Close"), b -> {
-            save();
-            this.client.setScreen(parent);
-        }).dimensions(left, this.height - 28, 96, 20).build());
-
+        }).dimensions(left + 68, by, 64, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("HUD " + (BoostConfig.hudTheme + 1)), b -> {
+            BoostConfig.hudTheme = (BoostConfig.hudTheme + 1) % 3; BoostConfigStore.save(); reload();
+        }).dimensions(left + 136, by, 64, 20).build());
+        // Row 2: Handbook / Save & Close
         addDrawableChild(ButtonWidget.builder(Text.literal("Справочник"), b ->
-                this.client.setScreen(new HandbookScreen(this))).dimensions(left + 104, this.height - 28, 96, 20).build());
+                this.client.setScreen(new HandbookScreen(this))).dimensions(left, by - 24, 96, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Save & Close"), b -> {
+            save(); this.client.setScreen(parent);
+        }).dimensions(left + 104, by - 24, 96, 20).build());
     }
 
     private void buildRows(int left) {
-        int y = 128 - scroll;
-
-        y = rowToggle(left, y, "Master", BoostConfig.enabled, v -> BoostConfig.enabled = v);
-        y = rowToggle(left, y, "Entity culling", BoostConfig.cullEntities, v -> BoostConfig.cullEntities = v);
-        cullDist = rowField(left, y, "Cull distance", BoostConfig.entityCullDistance); y += ROW;
-        y = rowToggle(left, y, "Limit particles", BoostConfig.limitParticles, v -> BoostConfig.limitParticles = v);
+        // Clear dynamic rows by rebuilding the whole widget list is complex;
+        // instead we (re)create rows each init(). scroll only affects render Y.
+        int y = TOP - scroll;
+        y = rowToggle(left, y, "Master", () -> BoostConfig.enabled, v -> BoostConfig.enabled = v);
+        y = rowToggle(left, y, "Entity culling", () -> BoostConfig.cullEntities, v -> BoostConfig.cullEntities = v);
+        cullDist = rowField(left, y, "Cull dist", BoostConfig.entityCullDistance); y += ROW;
+        y = rowToggle(left, y, "Limit particles", () -> BoostConfig.limitParticles, v -> BoostConfig.limitParticles = v);
         maxParticles = rowField(left, y, "Max particles", BoostConfig.maxParticles); y += ROW;
-        y = rowToggle(left, y, "Clouds off", BoostConfig.disableClouds, v -> BoostConfig.disableClouds = v);
-        y = rowToggle(left, y, "Entity shadows off", BoostConfig.disableEntityShadows, v -> BoostConfig.disableEntityShadows = v);
-        y = rowToggle(left, y, "Low mipmap", BoostConfig.lowMipmap, v -> BoostConfig.lowMipmap = v);
-        y = rowToggle(left, y, "Reduce entity distance", BoostConfig.reduceEntityDistance, v -> BoostConfig.reduceEntityDistance = v);
-        y = rowToggle(left, y, "Reduce simulation distance", BoostConfig.reduceSimulationDistance, v -> BoostConfig.reduceSimulationDistance = v);
-        y = rowToggle(left, y, "Cap Max FPS to target", BoostConfig.capMaxFps, v -> BoostConfig.capMaxFps = v);
-        y = rowToggle(left, y, "VSync off", BoostConfig.disableVsync, v -> BoostConfig.disableVsync = v);
-        y = rowToggle(left, y, "Weather render off", BoostConfig.disableWeatherRender, v -> BoostConfig.disableWeatherRender = v);
-        y = rowToggle(left, y, "Adaptive quality", BoostConfig.adaptiveQuality, v -> BoostConfig.adaptiveQuality = v);
-        y = rowToggle(left, y, "Aggressive culling", BoostConfig.aggressiveCulling, v -> BoostConfig.aggressiveCulling = v);
-        y = rowToggle(left, y, "Low-latency mode (PvP)", BoostConfig.lowLatencyMode, v -> BoostConfig.lowLatencyMode = v);
-
+        y = rowToggle(left, y, "Clouds off", () -> BoostConfig.disableClouds, v -> BoostConfig.disableClouds = v);
+        y = rowToggle(left, y, "Shadows off", () -> BoostConfig.disableEntityShadows, v -> BoostConfig.disableEntityShadows = v);
+        y = rowToggle(left, y, "Low mipmap", () -> BoostConfig.lowMipmap, v -> BoostConfig.lowMipmap = v);
+        y = rowToggle(left, y, "Reduce entity dist", () -> BoostConfig.reduceEntityDistance, v -> BoostConfig.reduceEntityDistance = v);
+        y = rowToggle(left, y, "Reduce sim dist", () -> BoostConfig.reduceSimulationDistance, v -> BoostConfig.reduceSimulationDistance = v);
+        y = rowToggle(left, y, "Cap Max FPS", () -> BoostConfig.capMaxFps, v -> BoostConfig.capMaxFps = v);
+        y = rowToggle(left, y, "VSync off", () -> BoostConfig.disableVsync, v -> BoostConfig.disableVsync = v);
+        y = rowToggle(left, y, "Weather off", () -> BoostConfig.disableWeatherRender, v -> BoostConfig.disableWeatherRender = v);
+        y = rowToggle(left, y, "Adaptive", () -> BoostConfig.adaptiveQuality, v -> BoostConfig.adaptiveQuality = v);
+        y = rowToggle(left, y, "Aggressive cull", () -> BoostConfig.aggressiveCulling, v -> BoostConfig.aggressiveCulling = v);
+        y = rowToggle(left, y, "Low-latency (PvP)", () -> BoostConfig.lowLatencyMode, v -> BoostConfig.lowLatencyMode = v);
         boolean sodiumOwns = BoostConfig.respectSodium && BoostConfigStore.isSodiumLoaded();
-        String dynLabel = "Dynamic render distance" + (sodiumOwns ? " (Sodium controls)" : "");
-        y = rowToggle(left, y, dynLabel, BoostConfig.dynamicRenderDistance, v -> BoostConfig.dynamicRenderDistance = v);
+        y = rowToggle(left, y, "Dynamic RD" + (sodiumOwns ? " (Sodium)" : ""), () -> BoostConfig.dynamicRenderDistance, v -> BoostConfig.dynamicRenderDistance = v);
         targetFps = rowField(left, y, "Target FPS", BoostConfig.targetFps);
     }
 
-    private interface BoolConsumer { void accept(boolean v); }
+    private interface BoolSupplier { boolean get(); }
 
-    private int rowToggle(int left, int y, String label, boolean on, BoolConsumer c) {
-        if (y + 20 >= this.height - 40) return y + ROW; // still create, just offscreen
-        addDrawableChild(ButtonWidget.builder(toggle(label, on), b -> {
-            c.accept(!on);
-            b.setMessage(toggle(label, !on));
+    private int rowToggle(int left, int y, String label, BoolSupplier sup, Consumer<Boolean> c) {
+        addDrawableChild(ButtonWidget.builder(toggle(label, sup.get()), b -> {
+            c.accept(!sup.get());
+            b.setMessage(toggle(label, sup.get()));
             BoostProfiles.current = BoostProfiles.Profile.CUSTOM;
         }).dimensions(left, y, 200, 20).build());
         return y + ROW;
@@ -157,7 +137,6 @@ public class BoostSettingsScreen extends Screen {
     }
 
     private void reload() {
-        // Rebuild the screen to reflect a freshly applied profile.
         if (this.client != null) this.client.setScreen(new BoostSettingsScreen(parent));
     }
 
@@ -165,8 +144,12 @@ public class BoostSettingsScreen extends Screen {
         BoostConfig.entityCullDistance = clamp(parseInt(cullDist, BoostConfig.entityCullDistance), 8, 256);
         BoostConfig.maxParticles = clamp(parseInt(maxParticles, BoostConfig.maxParticles), 200, 20000);
         BoostConfig.targetFps = clamp(parseInt(targetFps, BoostConfig.targetFps), 30, 240);
-        BoostProfiles.current = BoostProfiles.Profile.CUSTOM;
         BoostConfigStore.save();
+    }
+
+    private void msg(String s) {
+        if (this.client != null && this.client.player != null)
+            this.client.player.sendMessage(Text.literal("[Rustcraft] " + s), false);
     }
 
     private int clamp(int v, int lo, int hi) { return Math.max(lo, Math.min(hi, v)); }
@@ -194,29 +177,25 @@ public class BoostSettingsScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
-        scroll = Math.max(0, scroll - (int) (vertical * 12));
+        int maxScroll = Math.max(0, 18 * ROW - (this.height - TOP - BOTTOM_PAD));
+        scroll = Math.max(0, Math.min(maxScroll, scroll - (int) (vertical * 16)));
+        reload(); // rebuild so rows shift with scroll
         return true;
     }
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         renderBackground(ctx, mouseX, mouseY, delta);
-        ctx.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 18, 0x3DDC84);
+        ctx.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 12, 0x3DDC84);
         String compat = "Sodium: " + (BoostConfigStore.isSodiumLoaded() ? "✔" : "✘")
                 + "   Lithium: " + (BoostConfigStore.isLithiumLoaded() ? "✔" : "✘")
-                + "   FPS: " + (this.client != null ? this.client.getCurrentFps() : 0);
-        ctx.drawCenteredTextWithShadow(this.textRenderer, Text.literal(compat), this.width / 2, 30, 0x8FA093);
+                + "   FPS: " + PerfSampler.fps();
+        ctx.drawCenteredTextWithShadow(this.textRenderer, Text.literal(compat), this.width / 2, 24, 0x8FA093);
 
-        // FPS Doctor diagnosis line.
-        if (this.client != null && this.client.world != null) {
-            FpsDoctor.Diagnosis d = FpsDoctor.diagnose(this.client);
-            ctx.drawCenteredTextWithShadow(this.textRenderer, Text.literal("▸ " + d.headline()), this.width / 2, 42, d.color());
-        }
-        // Checklist progress.
-        ctx.drawCenteredTextWithShadow(this.textRenderer,
-                Text.literal("Чек-лист FPS: " + Checklist.doneCount() + "/" + Checklist.steps().size()),
-                this.width / 2, 54, 0x3DDC84);
+        // Clip rows to the content area so they never overlap header/buttons.
+        ctx.enableScissor(0, TOP - 4, this.width, this.height - BOTTOM_PAD);
         super.render(ctx, mouseX, mouseY, delta);
+        ctx.disableScissor();
     }
 
     @Override

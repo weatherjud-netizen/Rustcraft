@@ -40,6 +40,9 @@ public final class Benchmark {
         state = State.WARMUP;
         ticks = 0; sumOn = sumOff = 0; nOn = nOff = 0; lowOn = 0;
         startMs = System.currentTimeMillis();
+        // Ensure boost options are applied for the ON phase.
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc != null && BoostConfig.enabled) RustcraftBoostClient.applyNow(mc);
         PerfSampler.reset();
     }
 
@@ -55,9 +58,10 @@ public final class Benchmark {
             case MEASURE_ON -> {
                 if (fps > 0) { sumOn += fps; nOn++; lowOn += PerfSampler.onePercentLow(); }
                 if (ticks >= MEASURE_TICKS) {
-                    // flip boost OFF for the comparison run
+                    // Switch to WITHOUT boost: restore original options.
                     restoreAfter = BoostConfig.enabled;
                     BoostConfig.enabled = false;
+                    RustcraftBoostClient.restoreNow(client);
                     PerfSampler.reset();
                     state = State.MEASURE_OFF; ticks = 0;
                 }
@@ -66,6 +70,7 @@ public final class Benchmark {
                 if (fps > 0) { sumOff += fps; nOff++; }
                 if (ticks >= MEASURE_TICKS) {
                     BoostConfig.enabled = restoreAfter;
+                    if (restoreAfter) RustcraftBoostClient.applyNow(client);
                     Result r = new Result();
                     r.fpsOn = nOn > 0 ? sumOn / nOn : 0;
                     r.fpsOff = nOff > 0 ? sumOff / nOff : 0;
