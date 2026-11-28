@@ -58,9 +58,6 @@ public class RustcraftBoostClient implements ClientModInitializer {
         if (BoostConfig.disableClouds) o.getCloudRenderMode().setValue(net.minecraft.client.option.CloudRenderMode.OFF);
         if (BoostConfig.disableEntityShadows) o.getEntityShadows().setValue(false);
         if (BoostConfig.minimizeBiomeBlend) o.getBiomeBlendRadius().setValue(0);
-        if (BoostConfig.minimalParticles && o.getParticles().getValue() != net.minecraft.client.option.ParticlesMode.MINIMAL) {
-            o.getParticles().setValue(net.minecraft.client.option.ParticlesMode.MINIMAL);
-        }
         if (BoostConfig.reduceEntityDistance && o.getEntityDistanceScaling().getValue() > 0.5) {
             o.getEntityDistanceScaling().setValue(0.5);
         }

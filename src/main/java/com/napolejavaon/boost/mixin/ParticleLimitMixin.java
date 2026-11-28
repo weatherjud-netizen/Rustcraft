@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ParticleLimitMixin {
 
     @Inject(method = "addParticle(Lnet/minecraft/client/particle/Particle;)Lnet/minecraft/client/particle/Particle;",
-            at = @At("HEAD"), cancellable = true)
+            at = @At("HEAD"), cancellable = true, require = 0)
     private void rustcraft$reduce(Particle particle, CallbackInfoReturnable<Particle> cir) {
         if (!BoostConfig.enabled || !BoostConfig.limitParticles) return;
         // Drop roughly (maxParticles-scaled) fraction; lower max -> more aggressive.
