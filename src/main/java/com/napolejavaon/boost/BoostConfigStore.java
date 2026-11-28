@@ -61,6 +61,7 @@ public final class BoostConfigStore {
         BoostConfig.maxRenderDistance = getInt(o, "maxRenderDistance", BoostConfig.maxRenderDistance);
         BoostConfig.targetFps = getInt(o, "targetFps", BoostConfig.targetFps);
         BoostConfig.respectSodium = getBool(o, "respectSodium", BoostConfig.respectSodium);
+        BoostConfig.lowLatencyMode = getBool(o, "lowLatencyMode", BoostConfig.lowLatencyMode);
     }
 
     public static void save() {
@@ -97,6 +98,7 @@ public final class BoostConfigStore {
         o.addProperty("maxRenderDistance", BoostConfig.maxRenderDistance);
         o.addProperty("targetFps", BoostConfig.targetFps);
         o.addProperty("respectSodium", BoostConfig.respectSodium);
+        o.addProperty("lowLatencyMode", BoostConfig.lowLatencyMode);
     }
 
     private static boolean getBool(JsonObject o, String k, boolean def) {

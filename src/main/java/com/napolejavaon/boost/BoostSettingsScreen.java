@@ -56,6 +56,17 @@ public class BoostSettingsScreen extends Screen {
             TaskProfiles.apply(TaskProfiles.Task.SPEEDRUN); reload();
         }).dimensions(left + 136, ty, 64, 20).build());
 
+        // Auto-Tune by hardware.
+        addDrawableChild(ButtonWidget.builder(Text.literal("Auto-Tune (по железу)"), b -> {
+            AutoTune.apply();
+            if (this.client != null && this.client.player != null) {
+                AutoTune.Device d = AutoTune.detect();
+                this.client.player.sendMessage(Text.literal(
+                        "[Rustcraft] Auto-Tune: " + d.tier() + " (RAM " + d.ramMb() + "MB, cores " + d.cores() + ")"), false);
+            }
+            reload();
+        }).dimensions(left, ty + 24, 200, 20).build());
+
         buildRows(left);
 
         // Export / Import preset (clipboard).
@@ -86,7 +97,7 @@ public class BoostSettingsScreen extends Screen {
     }
 
     private void buildRows(int left) {
-        int y = 104 - scroll;
+        int y = 128 - scroll;
 
         y = rowToggle(left, y, "Master", BoostConfig.enabled, v -> BoostConfig.enabled = v);
         y = rowToggle(left, y, "Entity culling", BoostConfig.cullEntities, v -> BoostConfig.cullEntities = v);
@@ -103,6 +114,7 @@ public class BoostSettingsScreen extends Screen {
         y = rowToggle(left, y, "Weather render off", BoostConfig.disableWeatherRender, v -> BoostConfig.disableWeatherRender = v);
         y = rowToggle(left, y, "Adaptive quality", BoostConfig.adaptiveQuality, v -> BoostConfig.adaptiveQuality = v);
         y = rowToggle(left, y, "Aggressive culling", BoostConfig.aggressiveCulling, v -> BoostConfig.aggressiveCulling = v);
+        y = rowToggle(left, y, "Low-latency mode (PvP)", BoostConfig.lowLatencyMode, v -> BoostConfig.lowLatencyMode = v);
 
         boolean sodiumOwns = BoostConfig.respectSodium && BoostConfigStore.isSodiumLoaded();
         String dynLabel = "Dynamic render distance" + (sodiumOwns ? " (Sodium controls)" : "");
@@ -186,6 +198,10 @@ public class BoostSettingsScreen extends Screen {
             FpsDoctor.Diagnosis d = FpsDoctor.diagnose(this.client);
             ctx.drawCenteredTextWithShadow(this.textRenderer, Text.literal("▸ " + d.headline()), this.width / 2, 42, d.color());
         }
+        // Checklist progress.
+        ctx.drawCenteredTextWithShadow(this.textRenderer,
+                Text.literal("Чек-лист FPS: " + Checklist.doneCount() + "/" + Checklist.steps().size()),
+                this.width / 2, 54, 0x3DDC84);
         super.render(ctx, mouseX, mouseY, delta);
     }
 

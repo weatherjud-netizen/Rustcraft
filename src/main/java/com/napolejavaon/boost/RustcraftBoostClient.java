@@ -99,6 +99,11 @@ public class RustcraftBoostClient implements ClientModInitializer {
             o.getMaxFps().setValue(BoostConfig.targetFps);
         }
         if (BoostConfig.disableVsync) o.getEnableVsync().setValue(false);
+        if (BoostConfig.lowLatencyMode) {
+            // Minimize input lag: no vsync, high fps cap, minimal mipmap.
+            o.getEnableVsync().setValue(false);
+            if (o.getMaxFps().getValue() < 120) o.getMaxFps().setValue(120);
+        }
     }
 
     private void applyAdaptive(MinecraftClient client) {

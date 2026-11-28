@@ -63,5 +63,8 @@ public final class BoostConfig {
     // Sodium integration
     public static boolean respectSodium = true;
 
+    // 21. Low-latency mode (PvP): vsync off + max fps uncapped-ish + minimal buffering
+    public static boolean lowLatencyMode = false;
+
     private BoostConfig() {}
 }
