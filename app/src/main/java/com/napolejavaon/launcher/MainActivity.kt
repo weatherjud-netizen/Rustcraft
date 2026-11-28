@@ -175,7 +175,7 @@ fun SettingsTab(ram: Int, status: String, onChange: (Int) -> Unit) {
         }
         item {
             Text("Renderer: OpenGL (GL4ES / ANGLE)", color = Color.Gray, fontSize = 12.sp)
-            Text("Java runtime: embedded OpenJDK 17", color = Color.Gray, fontSize = 12.sp)
+            Text("Java runtime: auto-downloaded OpenJDK 17 (aarch64)", color = Color.Gray, fontSize = 12.sp)
             Text("Author: NapoleonJavaON", color = Accent, fontSize = 12.sp)
         }
     }

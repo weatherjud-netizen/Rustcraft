@@ -17,6 +17,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     private val root = File(app.filesDir, "rustcraft")
     private val installer = MinecraftInstaller(root)
+    private val runtime = com.napolejavaon.launcher.core.RuntimeManager(root)
 
     private val _accounts = MutableStateFlow(AccountStore.load())
     val accounts: StateFlow<List<Account>> = _accounts
@@ -104,14 +105,31 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             ?: run { _status.value = "Add an account first."; return }
         viewModelScope.launch {
             _launching.value = true
-            _status.value = "Building launch command…"
             try {
-                val cmd = withContext(Dispatchers.IO) {
-                    installer.buildLaunchCommand(id, account, "java", ramMb)
+                // 1) ensure a Java runtime is present (download on first run)
+                if (!runtime.isInstalled()) {
+                    withContext(Dispatchers.IO) { runtime.install { _status.value = it } }
                 }
-                _status.value = "Launching $id with ${account.name}…\n" +
-                    cmd.take(6).joinToString(" ")
-                // On a real device this would hand off to the embedded JVM runtime.
+                _status.value = "Building launch command…"
+                val cmd = withContext(Dispatchers.IO) {
+                    installer.buildLaunchCommand(id, account, runtime.javaBinary().absolutePath, ramMb)
+                }
+                _status.value = "Launching $id with ${account.name}…"
+                // 2) spawn the JVM with the bundled runtime + natives on the path.
+                withContext(Dispatchers.IO) {
+                    val pb = ProcessBuilder(cmd)
+                    pb.environment().putAll(runtime.launchEnvironment())
+                    pb.redirectErrorStream(true)
+                    val proc = pb.start()
+                    // Drain output so the pipe doesn't block; surface first lines.
+                    val reader = proc.inputStream.bufferedReader()
+                    var lines = 0
+                    while (reader.readLine() != null && lines < 20) {
+                        lines++
+                    }
+                    _status.value = "Game process started (pid ${proc.pid()}). " +
+                        "Renderer (ANGLE/GL4ES) required for on-screen output."
+                }
             } catch (e: Exception) {
                 _status.value = "Launch failed: ${e.message}"
             } finally {
