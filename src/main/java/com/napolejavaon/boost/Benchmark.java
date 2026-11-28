@@ -23,8 +23,8 @@ public final class Benchmark {
     private static int ticks = 0;
     private static final int WARMUP_TICKS = 60;   // ~1s
     private static final int MEASURE_TICKS = 300;  // ~5s
-    private static double sumOn = 0; private int nOn = 0;
-    private static double sumOff = 0; private int nOff = 0;
+    private static double sumOn = 0; private static int nOn = 0;
+    private static double sumOff = 0; private static int nOff = 0;
     private static double lowOn = 0;
     private static long startMs = 0;
     private static Result last = null;
