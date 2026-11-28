@@ -87,6 +87,20 @@ public class BoostSettingsScreen extends Screen {
             }
         }).dimensions(left + 104, this.height - 52, 96, 20).build());
 
+        // HUD theme cycle + share benchmark result.
+        addDrawableChild(ButtonWidget.builder(Text.literal("HUD тема: " + (BoostConfig.hudTheme + 1)), b -> {
+            BoostConfig.hudTheme = (BoostConfig.hudTheme + 1) % 3;
+            BoostConfigStore.save();
+            reload();
+        }).dimensions(left, this.height - 76, 96, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Поделиться"), b -> {
+            if (this.client != null) {
+                this.client.keyboard.setClipboard(Benchmark.shareLine());
+                if (this.client.player != null)
+                    this.client.player.sendMessage(Text.literal("[Rustcraft] Результат скопирован"), false);
+            }
+        }).dimensions(left + 104, this.height - 76, 96, 20).build());
+
         addDrawableChild(ButtonWidget.builder(Text.literal("Save & Close"), b -> {
             save();
             this.client.setScreen(parent);

@@ -66,5 +66,8 @@ public final class BoostConfig {
     // 21. Low-latency mode (PvP): vsync off + max fps uncapped-ish + minimal buffering
     public static boolean lowLatencyMode = false;
 
+    // 22. HUD theme: 0=green, 1=cyan, 2=orange
+    public static int hudTheme = 0;
+
     private BoostConfig() {}
 }

@@ -17,6 +17,7 @@ public final class Benchmark {
         public double gainPercent;
         public double lowOn;
         public long durationMs;
+        public int score;
     }
 
     private static State state = State.IDLE;
@@ -71,6 +72,8 @@ public final class Benchmark {
                     r.lowOn = nOn > 0 ? lowOn / nOn : 0;
                     r.gainPercent = r.fpsOff > 0 ? (r.fpsOn - r.fpsOff) / r.fpsOff * 100.0 : 0;
                     r.durationMs = System.currentTimeMillis() - startMs;
+                    // Score: weighted FPS + 1% low + gain. Higher = better.
+                    r.score = (int) Math.round(r.fpsOn * 10 + r.lowOn * 5 + Math.max(0, r.gainPercent) * 20);
                     last = r;
                     state = State.DONE;
                 }
@@ -87,5 +90,17 @@ public final class Benchmark {
             case DONE -> "Done";
             default -> "";
         };
+    }
+
+    /** Shareable one-line result for the benchmark league. */
+    public static String shareLine() {
+        Result r = last;
+        if (r == null) return "Rustcraft Boost: run a benchmark first (key B).";
+        return "Rustcraft Boost — Score " + r.score
+                + " | FPS ON " + String.format("%.0f", r.fpsOn)
+                + " OFF " + String.format("%.0f", r.fpsOff)
+                + " (+" + String.format("%.0f", r.gainPercent) + "%)"
+                + " | 1% low " + String.format("%.0f", r.lowOn)
+                + " | by NapoleonJavaON";
     }
 }

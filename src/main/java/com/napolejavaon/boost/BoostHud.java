@@ -20,7 +20,8 @@ public final class BoostHud {
 
         int w = ctx.getScaledWindowWidth();
         int x = 8, y = 8;
-        int green = 0x3DDC84, white = 0xE6F2EA, gray = 0x8FA093;
+        int green = themeColor();
+        int white = 0xE6F2EA, gray = 0x8FA093;
 
         // Panel background
         ctx.fill(x - 4, y - 4, x + 132, y + 52, 0xCC0E1116);
@@ -63,7 +64,16 @@ public final class BoostHud {
                     Text.literal("RESULT  ON " + String.format("%.0f", r.fpsOn) + "  OFF " + String.format("%.0f", r.fpsOff)
                             + "  +" + String.format("%.0f", r.gainPercent) + "%"), w / 2, 36, green);
             ctx.drawCenteredTextWithShadow(mc.textRenderer,
-                    Text.literal("1% low ON " + String.format("%.0f", r.lowOn)), w / 2, 48, white);
+                    Text.literal("1% low ON " + String.format("%.0f", r.lowOn)
+                            + "   SCORE " + r.score), w / 2, 48, white);
         }
+    }
+
+    private static int themeColor() {
+        return switch (BoostConfig.hudTheme) {
+            case 1 -> 0x4FC3F7; // cyan
+            case 2 -> 0xFFB74D; // orange
+            default -> 0x3DDC84; // green
+        };
     }
 }

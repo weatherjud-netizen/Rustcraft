@@ -62,6 +62,7 @@ public final class BoostConfigStore {
         BoostConfig.targetFps = getInt(o, "targetFps", BoostConfig.targetFps);
         BoostConfig.respectSodium = getBool(o, "respectSodium", BoostConfig.respectSodium);
         BoostConfig.lowLatencyMode = getBool(o, "lowLatencyMode", BoostConfig.lowLatencyMode);
+        BoostConfig.hudTheme = getInt(o, "hudTheme", BoostConfig.hudTheme);
     }
 
     public static void save() {
@@ -99,6 +100,7 @@ public final class BoostConfigStore {
         o.addProperty("targetFps", BoostConfig.targetFps);
         o.addProperty("respectSodium", BoostConfig.respectSodium);
         o.addProperty("lowLatencyMode", BoostConfig.lowLatencyMode);
+        o.addProperty("hudTheme", BoostConfig.hudTheme);
     }
 
     private static boolean getBool(JsonObject o, String k, boolean def) {
