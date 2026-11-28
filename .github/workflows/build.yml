@@ -9,64 +9,6 @@ permissions:
   contents: write
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: ''
-
-      - name: Install SDK packages
-        run: |
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-
-      - name: Build release APK
-        run: gradle assembleRelease --no-daemon --stacktrace
-
-      - name: Sign APK
-        run: |
-          if [ -z "${{ secrets.KEYSTORE_BASE64 }}" ]; then
-            cp app/build/outputs/apk/release/app-release-unsigned.apk Rustcraft-1.0.0.apk 2>/dev/null || cp app/build/outputs/apk/release/*.apk Rustcraft-1.0.0.apk
-          else
-            echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > keystore.jks
-            jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \
-              -keystore keystore.jks -storepass "${{ secrets.KEYSTORE_PASS }}" \
-              -signedjar Rustcraft-1.0.0.apk \
-              app/build/outputs/apk/release/app-release-unsigned.apk \
-              "${{ secrets.KEYSTORE_ALIAS }}"
-          fi
-          ls -la Rustcraft-1.0.0.apk
-
-      - name: Package source code
-        run: |
-          git archive --format=zip --output=Rustcraft-1.0.0-src.zip HEAD
-          cp docs/banner.png Rustcraft-banner.png
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: apk
-          path: |
-            Rustcraft-1.0.0.apk
-            Rustcraft-1.0.0-src.zip
-            Rustcraft-banner.png
-
   mod:
     runs-on: ubuntu-latest
     steps:
@@ -82,38 +24,24 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.10'
+          gradle-version: '8.11'
 
       - name: Build mod jar
-        working-directory: mod
         run: gradle build --no-daemon --stacktrace
 
-      - name: Collect mod jar
+      - name: Collect artifacts
         run: |
-          cp mod/build/libs/rustcraft-boost-1.0.0.jar Rustcraft-Boost-1.0.0.jar
-          ls -la Rustcraft-Boost-1.0.0.jar
+          cp build/libs/rustcraft-boost-1.0.0.jar Rustcraft-Boost-1.0.0.jar
+          git archive --format=zip --output=Rustcraft-Boost-1.0.0-src.zip HEAD
+          ls -la Rustcraft-Boost-1.0.0.jar Rustcraft-Boost-1.0.0-src.zip
 
-      - name: Upload mod artifact
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mod
-          path: Rustcraft-Boost-1.0.0.jar
-
-  release:
-    needs: [ build, mod ]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download APK artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: apk
-          path: dist
-
-      - name: Download mod artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: mod
-          path: dist
+          name: Rustcraft-Boost
+          path: |
+            Rustcraft-Boost-1.0.0.jar
+            Rustcraft-Boost-1.0.0-src.zip
 
       - name: Clean old releases
         uses: dev-drprasad/delete-older-releases@v0.3.4
@@ -127,29 +55,24 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.0-${{ github.run_number }}
-          name: Rustcraft 1.0.0 + Boost (by NapoleonJavaON)
+          name: Rustcraft Boost 1.0.0 (by NapoleonJavaON)
           body: |
-            ![Rustcraft](https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/docs/banner.png)
+            # Rustcraft Boost
 
             **Author: NapoleonJavaON**
 
-            ## Rustcraft (launcher, Android)
-            - Offline & Microsoft (device code) accounts
-            - Version manifest + full asset/library download (SHA-1 verified)
-            - Configurable RAM, modern + legacy launch args
-            - Auto-download Java runtime + natives, launch via ProcessBuilder
+            Extreme FPS boost mod for Minecraft (Fabric 1.21.4). The "combine" stacks:
+            - Entity culling beyond a distance
+            - Particle reduction
+            - Fast graphics + clouds/fog off + no entity shadows
+            - Dynamic render distance targeting your FPS
 
-            ## Rustcraft Boost (Fabric 1.21.4 mod)
-            - Extreme FPS combine: entity culling, particle reduction, fast graphics,
-              clouds/fog off, dynamic render distance
-            - No conflict with Sodium / Lithium
-            - Icon in Mod Menu
+            No conflict with Sodium / Lithium. Icon shown in Mod Menu.
 
-            Source code attached (Rustcraft-1.0.0-src.zip) and in the repository root.
+            Install: drop `Rustcraft-Boost-1.0.0.jar` into `mods/` (needs Fabric API).
+            Source attached (Rustcraft-Boost-1.0.0-src.zip).
           files: |
-            dist/Rustcraft-1.0.0.apk
-            dist/Rustcraft-1.0.0-src.zip
-            dist/Rustcraft-banner.png
-            dist/Rustcraft-Boost-1.0.0.jar
+            Rustcraft-Boost-1.0.0.jar
+            Rustcraft-Boost-1.0.0-src.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
