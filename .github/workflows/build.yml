@@ -55,11 +55,27 @@ jobs:
           fi
           ls -la Rustcraft-1.0.0.apk
 
+      - name: Package source code
+        run: |
+          git archive --format=zip --output=Rustcraft-1.0.0-src.zip HEAD
+          cp docs/banner.png Rustcraft-banner.png
+          ls -la Rustcraft-1.0.0-src.zip Rustcraft-banner.png
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: Rustcraft-APK
-          path: Rustcraft-1.0.0.apk
+          path: |
+            Rustcraft-1.0.0.apk
+            Rustcraft-1.0.0-src.zip
+
+      - name: Clean old releases
+        uses: dev-drprasad/delete-older-releases@v0.3.4
+        with:
+          keep_latest: 0
+          delete_tags: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -67,12 +83,20 @@ jobs:
           tag_name: v1.0.0-${{ github.run_number }}
           name: Rustcraft 1.0.0 (by NapoleonJavaON)
           body: |
+            ![Rustcraft](https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/docs/banner.png)
+
             Rustcraft — Minecraft Java launcher for Android.
-            Author: NapoleonJavaON
+            Author: **NapoleJavaON**
 
             - Offline & Microsoft (device code) accounts
-            - Version manifest + full asset/library download
+            - Version manifest + full asset/library download (SHA-1 verified)
             - Configurable RAM, modern + legacy launch args
-          files: Rustcraft-1.0.0.apk
+            - Auto-download Java runtime + natives, launch via ProcessBuilder
+
+            Source code is attached (Rustcraft-1.0.0-src.zip) and in the repository root.
+          files: |
+            Rustcraft-1.0.0.apk
+            Rustcraft-1.0.0-src.zip
+            Rustcraft-banner.png
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

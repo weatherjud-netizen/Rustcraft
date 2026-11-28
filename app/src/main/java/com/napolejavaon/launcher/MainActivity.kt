@@ -83,6 +83,22 @@ fun RustcraftApp(vm: LauncherViewModel = viewModel()) {
 fun HomeTab(installed: List<String>, status: String, ram: Int, onPlay: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
+            Surface(
+                Modifier.fillMaxWidth().background(
+                    androidx.compose.ui.graphics.Brush.horizontalGradient(
+                        listOf(Accent, Color(0xFF2BB36B))
+                    ), RoundedCornerShape(16.dp)
+                ).padding(20.dp)
+            ) {
+                Column {
+                    Text("RUSTCRAFT", color = Bg, fontSize = 28.sp, fontWeight = FontWeight.Black)
+                    Text("Minecraft Java на твоём телефоне", color = Bg, fontSize = 13.sp)
+                    Spacer(Modifier.height(6.dp))
+                    Text("by NapoleonJavaON", color = Bg, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        item {
             Text("Play", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
         if (installed.isEmpty()) {
@@ -117,7 +133,11 @@ fun VersionsTab(versions: List<com.napolejavaon.launcher.data.VersionEntry>, ins
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(v.id, color = Color.White, fontWeight = FontWeight.Bold)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(v.id, color = Color.White, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(8.dp))
+                        TypeBadge(v.type)
+                    }
                     Text(v.type, color = Color.Gray, fontSize = 11.sp)
                 }
                 if (isIn) {
@@ -161,6 +181,23 @@ fun AccountsTab(accounts: List<com.napolejavaon.launcher.data.Account>, loginCod
                 }
             }
         }
+    }
+}
+
+@Composable
+fun TypeBadge(type: String) {
+    val color = when (type.lowercase()) {
+        "release" -> Accent
+        "snapshot" -> Color(0xFFFFB74D)
+        "old_beta", "old_alpha" -> Color(0xFFB39DDB)
+        else -> Color.Gray
+    }
+    Surface(color = color, shape = RoundedCornerShape(6.dp)) {
+        Text(
+            type.uppercase(),
+            Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            color = Bg, fontSize = 9.sp, fontWeight = FontWeight.Bold
+        )
     }
 }
 

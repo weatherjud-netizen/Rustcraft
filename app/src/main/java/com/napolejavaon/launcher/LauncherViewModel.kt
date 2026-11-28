@@ -127,7 +127,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                     while (reader.readLine() != null && lines < 20) {
                         lines++
                     }
-                    _status.value = "Game process started (pid ${proc.pid()}). " +
+                    _status.value = "Game process started. " +
                         "Renderer (ANGLE/GL4ES) required for on-screen output."
                 }
             } catch (e: Exception) {
