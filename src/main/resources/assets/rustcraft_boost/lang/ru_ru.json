@@ -1,4 +1,6 @@
 {
   "category.rustcraft_boost": "Rustcraft Boost",
-  "key.rustcraft_boost.open": "Открыть настройки Rustcraft Boost"
+  "key.rustcraft_boost.open": "Открыть настройки Rustcraft Boost",
+  "key.rustcraft_boost.benchmark": "Запустить бенчмарк (с бустом/без)",
+  "key.rustcraft_boost.hud": "Вкл/выкл HUD FPS"
 }

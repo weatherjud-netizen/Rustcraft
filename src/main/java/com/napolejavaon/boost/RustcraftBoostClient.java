@@ -24,6 +24,9 @@ public class RustcraftBoostClient implements ClientModInitializer {
 
     private static int tickCounter = 0;
     private static KeyBinding openKey;
+    private static KeyBinding benchKey;
+    private static KeyBinding hudKey;
+    private static boolean hudVisible = false;
 
     @Override
     public void onInitializeClient() {
@@ -35,11 +38,35 @@ public class RustcraftBoostClient implements ClientModInitializer {
                 GLFW.GLFW_KEY_G,
                 "category.rustcraft_boost"
         ));
+        benchKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.rustcraft_boost.benchmark",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_B,
+                "category.rustcraft_boost"
+        ));
+        hudKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.rustcraft_boost.hud",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_H,
+                "category.rustcraft_boost"
+        ));
+
+        // Per-frame sampling for the HUD + benchmark.
+        net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT.register((ctx, tickCounter) ->
+                BoostHud.render(ctx));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openKey.wasPressed()) {
                 client.setScreen(new BoostSettingsScreen(client.currentScreen));
             }
+            while (benchKey.wasPressed()) {
+                if (client.world != null && !Benchmark.running()) Benchmark.start();
+            }
+            while (hudKey.wasPressed()) {
+                hudVisible = !hudVisible;
+            }
+            PerfSampler.tick();
+            if (Benchmark.running()) Benchmark.tick(client);
             if (client.world == null) return;
             if (!BoostConfig.enabled) return;
             applyOptions(client.options);
