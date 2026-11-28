@@ -40,7 +40,6 @@ public final class BoostConfigStore {
             BoostConfig.disableClouds = getBool(o, "disableClouds", BoostConfig.disableClouds);
             BoostConfig.disableEntityShadows = getBool(o, "disableEntityShadows", BoostConfig.disableEntityShadows);
             BoostConfig.minimizeBiomeBlend = getBool(o, "minimizeBiomeBlend", BoostConfig.minimizeBiomeBlend);
-            BoostConfig.minimalParticles = getBool(o, "minimalParticles", BoostConfig.minimalParticles);
             BoostConfig.lowMipmap = getBool(o, "lowMipmap", BoostConfig.lowMipmap);
             BoostConfig.reduceEntityDistance = getBool(o, "reduceEntityDistance", BoostConfig.reduceEntityDistance);
             BoostConfig.reduceSimulationDistance = getBool(o, "reduceSimulationDistance", BoostConfig.reduceSimulationDistance);
@@ -68,7 +67,6 @@ public final class BoostConfigStore {
         o.addProperty("disableClouds", BoostConfig.disableClouds);
         o.addProperty("disableEntityShadows", BoostConfig.disableEntityShadows);
         o.addProperty("minimizeBiomeBlend", BoostConfig.minimizeBiomeBlend);
-        o.addProperty("minimalParticles", BoostConfig.minimalParticles);
         o.addProperty("lowMipmap", BoostConfig.lowMipmap);
         o.addProperty("reduceEntityDistance", BoostConfig.reduceEntityDistance);
         o.addProperty("reduceSimulationDistance", BoostConfig.reduceSimulationDistance);

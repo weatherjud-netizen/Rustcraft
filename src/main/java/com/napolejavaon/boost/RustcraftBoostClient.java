@@ -70,7 +70,6 @@ public class RustcraftBoostClient implements ClientModInitializer {
         if (BoostConfig.capMaxFps && o.getMaxFps().getValue() != BoostConfig.targetFps) {
             o.getMaxFps().setValue(BoostConfig.targetFps);
         }
-        if (BoostConfig.disableViewBobbing) o.getViewBobbing().setValue(false);
         if (BoostConfig.disableVsync) o.getEnableVsync().setValue(false);
     }
 

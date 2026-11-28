@@ -23,7 +23,6 @@ public final class BoostProfiles {
                 BoostConfig.disableClouds = true;
                 BoostConfig.disableEntityShadows = true;
                 BoostConfig.minimizeBiomeBlend = true;
-                BoostConfig.minimalParticles = true;
                 BoostConfig.lowMipmap = true;
                 BoostConfig.reduceEntityDistance = true;
                 BoostConfig.reduceSimulationDistance = true;
@@ -46,7 +45,6 @@ public final class BoostProfiles {
                 BoostConfig.disableClouds = true;
                 BoostConfig.disableEntityShadows = true;
                 BoostConfig.minimizeBiomeBlend = true;
-                BoostConfig.minimalParticles = false;
                 BoostConfig.lowMipmap = false;
                 BoostConfig.reduceEntityDistance = false;
                 BoostConfig.reduceSimulationDistance = false;
