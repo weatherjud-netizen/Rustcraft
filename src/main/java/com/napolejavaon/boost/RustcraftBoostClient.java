@@ -4,7 +4,6 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.GameOptions;
-import net.minecraft.client.option.GraphicsMode;
 
 /**
  * Rustcraft Boost — client entrypoint and the "combine" that stacks every
@@ -34,14 +33,10 @@ public class RustcraftBoostClient implements ClientModInitializer {
     }
 
     private void applyOptions(GameOptions o) {
-        if (BoostConfig.forceFastGraphics && o.getGraphics().getValue() != GraphicsMode.FAST) {
-            o.getGraphics().setValue(GraphicsMode.FAST);
-        }
+        // Cloud + shadow + biome-blend reductions are stable across 1.21.x.
         if (BoostConfig.disableClouds) o.getCloudRenderMode().setValue(net.minecraft.client.option.CloudRenderMode.OFF);
-        // Reduce entity shadow + biome blend for extra headroom (safe vanilla options).
         o.getEntityShadows().setValue(false);
         o.getBiomeBlendRadius().setValue(0);
-        if (BoostConfig.minimizeFog) o.getFogStart().setValue(0); // fog starts immediately -> less overdraw
     }
 
     private void adjustRenderDistance(MinecraftClient client) {
