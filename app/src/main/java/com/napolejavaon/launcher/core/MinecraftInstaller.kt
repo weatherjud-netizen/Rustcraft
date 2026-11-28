@@ -94,14 +94,17 @@ class MinecraftInstaller(private val root: File) {
                 classpath.add(dest.absolutePath)
             }
             // natives
-            lib.natives?.get("natives")?.let { classifier ->
-                lib.downloads?.classifiers?.get(classifier)?.let { nat ->
-                    val rel = libraryPath(lib.name.replaceAfterLast(':', "") + ":$classifier")
-                        .replace(".jar", "-$classifier.jar")
-                    val dest = File(librariesDir, rel)
-                    onProgress("Native: $classifier")
-                    Http.download(nat.url, dest, nat.sha1)
-                    extractNatives(dest, nativesDir)
+            lib.natives?.let { nativesMap ->
+                val classifier = nativesMap["natives-android"] ?: nativesMap.values.firstOrNull()
+                classifier?.let { cls ->
+                    lib.downloads?.classifiers?.get(cls)?.let { nat ->
+                        val parts = lib.name.split(":")
+                        val rel = "${parts[0].replace('.', '/')}/${parts[1]}/${parts[2]}/${parts[1]}-${parts[2]}-$cls.jar"
+                        val dest = File(librariesDir, rel)
+                        onProgress("Native: $cls")
+                        Http.download(nat.url, dest, nat.sha1)
+                        extractNatives(dest, nativesDir)
+                    }
                 }
             }
         }
@@ -158,16 +161,13 @@ class MinecraftInstaller(private val root: File) {
 
         // legacy minecraftArguments
         vjson.minecraftArguments?.let { legacy ->
-            val tokens = legacy.split(Regex("(?<=\\G) | (?=[^ ])")).filter { it.isNotBlank() }
-            for (t in tokens) cmd.add(replaceToken(t, account, id, vjson))
+            for (t in legacy.split(" ")) if (t.isNotBlank()) cmd.add(replaceToken(t, account, id, vjson))
             return cmd
         }
 
         // modern arguments
         vjson.arguments?.let { args ->
             for (a in args.jvm) addArg(a, cmd, account, id, vjson)
-            cmd.add(replaceToken("__GAME_ARGS__", account, id, vjson)) // placeholder no-op
-            cmd.removeAt(cmd.size - 1)
             for (a in args.game) addArg(a, cmd, account, id, vjson)
         }
         return cmd
