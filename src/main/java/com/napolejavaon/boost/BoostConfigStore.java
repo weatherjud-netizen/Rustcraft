@@ -43,6 +43,12 @@ public final class BoostConfigStore {
             BoostConfig.minimalParticles = getBool(o, "minimalParticles", BoostConfig.minimalParticles);
             BoostConfig.lowMipmap = getBool(o, "lowMipmap", BoostConfig.lowMipmap);
             BoostConfig.reduceEntityDistance = getBool(o, "reduceEntityDistance", BoostConfig.reduceEntityDistance);
+            BoostConfig.reduceSimulationDistance = getBool(o, "reduceSimulationDistance", BoostConfig.reduceSimulationDistance);
+            BoostConfig.simulationDistance = getInt(o, "simulationDistance", BoostConfig.simulationDistance);
+            BoostConfig.capMaxFps = getBool(o, "capMaxFps", BoostConfig.capMaxFps);
+            BoostConfig.disableViewBobbing = getBool(o, "disableViewBobbing", BoostConfig.disableViewBobbing);
+            BoostConfig.disableVsync = getBool(o, "disableVsync", BoostConfig.disableVsync);
+            BoostConfig.disableWeatherRender = getBool(o, "disableWeatherRender", BoostConfig.disableWeatherRender);
             BoostConfig.dynamicRenderDistance = getBool(o, "dynamicRenderDistance", BoostConfig.dynamicRenderDistance);
             BoostConfig.minRenderDistance = getInt(o, "minRenderDistance", BoostConfig.minRenderDistance);
             BoostConfig.maxRenderDistance = getInt(o, "maxRenderDistance", BoostConfig.maxRenderDistance);
@@ -65,6 +71,12 @@ public final class BoostConfigStore {
         o.addProperty("minimalParticles", BoostConfig.minimalParticles);
         o.addProperty("lowMipmap", BoostConfig.lowMipmap);
         o.addProperty("reduceEntityDistance", BoostConfig.reduceEntityDistance);
+        o.addProperty("reduceSimulationDistance", BoostConfig.reduceSimulationDistance);
+        o.addProperty("simulationDistance", BoostConfig.simulationDistance);
+        o.addProperty("capMaxFps", BoostConfig.capMaxFps);
+        o.addProperty("disableViewBobbing", BoostConfig.disableViewBobbing);
+        o.addProperty("disableVsync", BoostConfig.disableVsync);
+        o.addProperty("disableWeatherRender", BoostConfig.disableWeatherRender);
         o.addProperty("dynamicRenderDistance", BoostConfig.dynamicRenderDistance);
         o.addProperty("minRenderDistance", BoostConfig.minRenderDistance);
         o.addProperty("maxRenderDistance", BoostConfig.maxRenderDistance);

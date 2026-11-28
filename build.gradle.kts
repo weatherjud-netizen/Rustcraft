@@ -12,6 +12,7 @@ base {
 
 repositories {
     mavenCentral()
+    maven { url = uri("https://maven.terraformersmc.com/releases/") }
 }
 
 dependencies {
@@ -19,6 +20,7 @@ dependencies {
     mappings("net.fabricmc:yarn:1.21.4+build.8:v2")
     modImplementation("net.fabricmc:fabric-loader:0.16.9")
     modImplementation("net.fabricmc.fabric-api:fabric-api:0.119.2+1.21.4")
+    modImplementation("com.terraformersmc:modmenu:15.0.2")
 }
 
 tasks.processResources {

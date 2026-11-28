@@ -49,7 +49,10 @@ public class BoostSettingsScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal("Save & Close"), b -> {
             save();
             this.client.setScreen(parent);
-        }).dimensions(left, this.height - 28, 200, 20).build());
+        }).dimensions(left, this.height - 28, 96, 20).build());
+
+        addDrawableChild(ButtonWidget.builder(Text.literal("Справочник"), b ->
+                this.client.setScreen(new HandbookScreen(this))).dimensions(left + 104, this.height - 28, 96, 20).build());
     }
 
     private void buildRows(int left) {
@@ -65,6 +68,11 @@ public class BoostSettingsScreen extends Screen {
         y = rowToggle(left, y, "Minimal particles", BoostConfig.minimalParticles, v -> BoostConfig.minimalParticles = v);
         y = rowToggle(left, y, "Low mipmap", BoostConfig.lowMipmap, v -> BoostConfig.lowMipmap = v);
         y = rowToggle(left, y, "Reduce entity distance", BoostConfig.reduceEntityDistance, v -> BoostConfig.reduceEntityDistance = v);
+        y = rowToggle(left, y, "Reduce simulation distance", BoostConfig.reduceSimulationDistance, v -> BoostConfig.reduceSimulationDistance = v);
+        y = rowToggle(left, y, "Cap Max FPS to target", BoostConfig.capMaxFps, v -> BoostConfig.capMaxFps = v);
+        y = rowToggle(left, y, "View bobbing off", BoostConfig.disableViewBobbing, v -> BoostConfig.disableViewBobbing = v);
+        y = rowToggle(left, y, "VSync off", BoostConfig.disableVsync, v -> BoostConfig.disableVsync = v);
+        y = rowToggle(left, y, "Weather render off", BoostConfig.disableWeatherRender, v -> BoostConfig.disableWeatherRender = v);
 
         boolean sodiumOwns = BoostConfig.respectSodium && BoostConfigStore.isSodiumLoaded();
         String dynLabel = "Dynamic render distance" + (sodiumOwns ? " (Sodium controls)" : "");

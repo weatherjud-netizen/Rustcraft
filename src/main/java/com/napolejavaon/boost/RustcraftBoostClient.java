@@ -64,6 +64,14 @@ public class RustcraftBoostClient implements ClientModInitializer {
         if (BoostConfig.lowMipmap && o.getMipmapLevels().getValue() > 0) {
             o.getMipmapLevels().setValue(0);
         }
+        if (BoostConfig.reduceSimulationDistance && o.getSimulationDistance().getValue() > BoostConfig.simulationDistance) {
+            o.getSimulationDistance().setValue(BoostConfig.simulationDistance);
+        }
+        if (BoostConfig.capMaxFps && o.getMaxFps().getValue() != BoostConfig.targetFps) {
+            o.getMaxFps().setValue(BoostConfig.targetFps);
+        }
+        if (BoostConfig.disableViewBobbing) o.getViewBobbing().setValue(false);
+        if (BoostConfig.disableVsync) o.getEnableVsync().setValue(false);
     }
 
     private void adjustRenderDistance(MinecraftClient client) {

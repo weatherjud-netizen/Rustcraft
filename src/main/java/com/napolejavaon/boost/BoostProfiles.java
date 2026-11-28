@@ -26,6 +26,12 @@ public final class BoostProfiles {
                 BoostConfig.minimalParticles = true;
                 BoostConfig.lowMipmap = true;
                 BoostConfig.reduceEntityDistance = true;
+                BoostConfig.reduceSimulationDistance = true;
+                BoostConfig.simulationDistance = 3;
+                BoostConfig.capMaxFps = true;
+                BoostConfig.disableViewBobbing = true;
+                BoostConfig.disableVsync = true;
+                BoostConfig.disableWeatherRender = true;
                 BoostConfig.dynamicRenderDistance = true;
                 BoostConfig.minRenderDistance = 3;
                 BoostConfig.maxRenderDistance = 8;
@@ -43,6 +49,12 @@ public final class BoostProfiles {
                 BoostConfig.minimalParticles = false;
                 BoostConfig.lowMipmap = false;
                 BoostConfig.reduceEntityDistance = false;
+                BoostConfig.reduceSimulationDistance = false;
+                BoostConfig.simulationDistance = 8;
+                BoostConfig.capMaxFps = true;
+                BoostConfig.disableViewBobbing = false;
+                BoostConfig.disableVsync = false;
+                BoostConfig.disableWeatherRender = true;
                 BoostConfig.dynamicRenderDistance = true;
                 BoostConfig.minRenderDistance = 6;
                 BoostConfig.maxRenderDistance = 16;

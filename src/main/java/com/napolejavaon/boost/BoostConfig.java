@@ -1,37 +1,62 @@
 package com.napolejavaon.boost;
 
 /**
- * Rustcraft Boost configuration (in-memory, persisted by BoostConfigStore).
+ * Rustcraft Boost configuration (persisted by BoostConfigStore).
  * Author: NapoleonJavaON
  */
 public final class BoostConfig {
     // Master switch
     public static boolean enabled = true;
 
-    // Entity culling
+    // 1. Entity culling
     public static boolean cullEntities = true;
-    public static int entityCullDistance = 48; // blocks
+    public static int entityCullDistance = 48;
 
-    // Particles
+    // 2. Particle reduction (mixin)
     public static boolean limitParticles = true;
-    public static int maxParticles = 4000; // lower = more aggressive
+    public static int maxParticles = 4000;
 
-    // Graphics / environment
+    // 3. Clouds off
     public static boolean disableClouds = true;
+
+    // 4. Entity shadows off
     public static boolean disableEntityShadows = true;
+
+    // 5. Biome blend = 0
     public static boolean minimizeBiomeBlend = true;
-    public static boolean minimalParticles = true;
-    public static boolean lowMipmap = true;
+
+    // 6. Entity distance scaling
     public static boolean reduceEntityDistance = true;
 
-    // Dynamic render distance
+    // 7. Mipmap off
+    public static boolean lowMipmap = true;
+
+    // 8. Simulation distance low
+    public static boolean reduceSimulationDistance = true;
+    public static int simulationDistance = 5;
+
+    // 9. Max FPS = target (cap runaway load)
+    public static boolean capMaxFps = true;
+
+    // 10. View bobbing off
+    public static boolean disableViewBobbing = true;
+
+    // 11. VSync off (lower latency, less GPU wait)
+    public static boolean disableVsync = true;
+
+    // 12. Weather render off (mixin)
+    public static boolean disableWeatherRender = true;
+
+    // 13. Dynamic render distance
     public static boolean dynamicRenderDistance = true;
     public static int minRenderDistance = 4;
     public static int maxRenderDistance = 12;
     public static int targetFps = 60;
 
-    // Sodium integration: when Sodium is present, we avoid touching the
-    // vanilla view-distance (Sodium owns it) and reflect that in the UI.
+    // 14. Entity culling uses squared distance (perf) - always on when culling
+    // 15. Reduced entity render smoothing handled by distance scaling above.
+
+    // Sodium integration
     public static boolean respectSodium = true;
 
     private BoostConfig() {}

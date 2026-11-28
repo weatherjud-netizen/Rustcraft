@@ -4,7 +4,8 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "EntityRenderCullingMixin",
-    "ParticleLimitMixin"
+    "ParticleLimitMixin",
+    "WeatherRenderMixin"
   ],
   "injectors": {
     "defaultRequire": 1

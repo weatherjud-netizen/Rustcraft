@@ -12,7 +12,8 @@
   "icon": "assets/rustcraft_boost/icon.png",
   "environment": "client",
   "entrypoints": {
-    "client": ["com.napolejavaon.boost.RustcraftBoostClient"]
+    "client": ["com.napolejavaon.boost.RustcraftBoostClient"],
+    "modmenu": ["com.napolejavaon.boost.ModMenuIntegration"]
   },
   "mixins": ["rustcraft_boost.mixins.json"],
   "depends": {
