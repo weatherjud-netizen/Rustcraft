@@ -31,6 +31,8 @@ public final class BoostProfiles {
                 BoostConfig.disableViewBobbing = true;
                 BoostConfig.disableVsync = true;
                 BoostConfig.disableWeatherRender = true;
+                BoostConfig.adaptiveQuality = true;
+                BoostConfig.aggressiveCulling = true;
                 BoostConfig.dynamicRenderDistance = true;
                 BoostConfig.minRenderDistance = 3;
                 BoostConfig.maxRenderDistance = 8;
@@ -53,6 +55,8 @@ public final class BoostProfiles {
                 BoostConfig.disableViewBobbing = false;
                 BoostConfig.disableVsync = false;
                 BoostConfig.disableWeatherRender = true;
+                BoostConfig.adaptiveQuality = false;
+                BoostConfig.aggressiveCulling = false;
                 BoostConfig.dynamicRenderDistance = true;
                 BoostConfig.minRenderDistance = 6;
                 BoostConfig.maxRenderDistance = 16;

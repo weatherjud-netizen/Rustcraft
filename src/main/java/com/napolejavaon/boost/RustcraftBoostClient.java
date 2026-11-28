@@ -43,6 +43,7 @@ public class RustcraftBoostClient implements ClientModInitializer {
             if (client.world == null) return;
             if (!BoostConfig.enabled) return;
             applyOptions(client.options);
+            if (BoostConfig.adaptiveQuality) applyAdaptive(client);
             if (BoostConfig.dynamicRenderDistance && !sodiumOwnsDistance()) {
                 tickCounter++;
                 if (tickCounter % 40 == 0) adjustRenderDistance(client);
@@ -71,6 +72,16 @@ public class RustcraftBoostClient implements ClientModInitializer {
             o.getMaxFps().setValue(BoostConfig.targetFps);
         }
         if (BoostConfig.disableVsync) o.getEnableVsync().setValue(false);
+    }
+
+    private void applyAdaptive(MinecraftClient client) {
+        int fps = client.getCurrentFps();
+        if (fps > 0 && fps < BoostConfig.adaptiveThreshold) {
+            // Aggressive fallback: clamp render distance hard.
+            int rd = client.options.getViewDistance().getValue();
+            int hardMin = Math.max(2, BoostConfig.minRenderDistance - 1);
+            if (rd > hardMin) client.options.getViewDistance().setValue(hardMin);
+        }
     }
 
     private void adjustRenderDistance(MinecraftClient client) {

@@ -48,6 +48,9 @@ public final class BoostConfigStore {
             BoostConfig.disableViewBobbing = getBool(o, "disableViewBobbing", BoostConfig.disableViewBobbing);
             BoostConfig.disableVsync = getBool(o, "disableVsync", BoostConfig.disableVsync);
             BoostConfig.disableWeatherRender = getBool(o, "disableWeatherRender", BoostConfig.disableWeatherRender);
+            BoostConfig.adaptiveQuality = getBool(o, "adaptiveQuality", BoostConfig.adaptiveQuality);
+            BoostConfig.adaptiveThreshold = getInt(o, "adaptiveThreshold", BoostConfig.adaptiveThreshold);
+            BoostConfig.aggressiveCulling = getBool(o, "aggressiveCulling", BoostConfig.aggressiveCulling);
             BoostConfig.dynamicRenderDistance = getBool(o, "dynamicRenderDistance", BoostConfig.dynamicRenderDistance);
             BoostConfig.minRenderDistance = getInt(o, "minRenderDistance", BoostConfig.minRenderDistance);
             BoostConfig.maxRenderDistance = getInt(o, "maxRenderDistance", BoostConfig.maxRenderDistance);
@@ -75,6 +78,9 @@ public final class BoostConfigStore {
         o.addProperty("disableViewBobbing", BoostConfig.disableViewBobbing);
         o.addProperty("disableVsync", BoostConfig.disableVsync);
         o.addProperty("disableWeatherRender", BoostConfig.disableWeatherRender);
+        o.addProperty("adaptiveQuality", BoostConfig.adaptiveQuality);
+        o.addProperty("adaptiveThreshold", BoostConfig.adaptiveThreshold);
+        o.addProperty("aggressiveCulling", BoostConfig.aggressiveCulling);
         o.addProperty("dynamicRenderDistance", BoostConfig.dynamicRenderDistance);
         o.addProperty("minRenderDistance", BoostConfig.minRenderDistance);
         o.addProperty("maxRenderDistance", BoostConfig.maxRenderDistance);

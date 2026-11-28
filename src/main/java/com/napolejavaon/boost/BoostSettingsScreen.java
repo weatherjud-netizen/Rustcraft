@@ -71,6 +71,8 @@ public class BoostSettingsScreen extends Screen {
         y = rowToggle(left, y, "Cap Max FPS to target", BoostConfig.capMaxFps, v -> BoostConfig.capMaxFps = v);
         y = rowToggle(left, y, "VSync off", BoostConfig.disableVsync, v -> BoostConfig.disableVsync = v);
         y = rowToggle(left, y, "Weather render off", BoostConfig.disableWeatherRender, v -> BoostConfig.disableWeatherRender = v);
+        y = rowToggle(left, y, "Adaptive quality", BoostConfig.adaptiveQuality, v -> BoostConfig.adaptiveQuality = v);
+        y = rowToggle(left, y, "Aggressive culling", BoostConfig.aggressiveCulling, v -> BoostConfig.aggressiveCulling = v);
 
         boolean sodiumOwns = BoostConfig.respectSodium && BoostConfigStore.isSodiumLoaded();
         String dynLabel = "Dynamic render distance" + (sodiumOwns ? " (Sodium controls)" : "");

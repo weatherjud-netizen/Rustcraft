@@ -53,8 +53,12 @@ public final class BoostConfig {
     public static int maxRenderDistance = 12;
     public static int targetFps = 60;
 
-    // 14. Entity culling uses squared distance (perf) - always on when culling
-    // 15. Reduced entity render smoothing handled by distance scaling above.
+    // 16. Adaptive quality: auto-drop heavy toggles when FPS is very low
+    public static boolean adaptiveQuality = true;
+    public static int adaptiveThreshold = 25; // if FPS below this, go aggressive
+
+    // 17. Cull tiny/distant entities more aggressively (item frames, etc.)
+    public static boolean aggressiveCulling = false;
 
     // Sodium integration
     public static boolean respectSodium = true;

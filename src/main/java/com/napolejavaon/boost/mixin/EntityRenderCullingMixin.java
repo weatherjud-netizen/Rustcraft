@@ -26,6 +26,7 @@ public abstract class EntityRenderCullingMixin {
         double dz = entity.getZ() - z;
         double distSq = dx * dx + dy * dy + dz * dz;
         double limit = BoostConfig.entityCullDistance;
+        if (BoostConfig.aggressiveCulling) limit *= 0.6;
         if (distSq > limit * limit) {
             cir.setReturnValue(false);
         }
