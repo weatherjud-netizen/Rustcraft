@@ -44,7 +44,37 @@ public class BoostSettingsScreen extends Screen {
             reload();
         }).dimensions(left + 136, py, 64, 20).build());
 
+        // Task profiles row.
+        int ty = py + 24;
+        addDrawableChild(ButtonWidget.builder(taskText(TaskProfiles.Task.PVP), b -> {
+            TaskProfiles.apply(TaskProfiles.Task.PVP); reload();
+        }).dimensions(left, ty, 64, 20).build());
+        addDrawableChild(ButtonWidget.builder(taskText(TaskProfiles.Task.STREAMER), b -> {
+            TaskProfiles.apply(TaskProfiles.Task.STREAMER); reload();
+        }).dimensions(left + 68, ty, 64, 20).build());
+        addDrawableChild(ButtonWidget.builder(taskText(TaskProfiles.Task.SPEEDRUN), b -> {
+            TaskProfiles.apply(TaskProfiles.Task.SPEEDRUN); reload();
+        }).dimensions(left + 136, ty, 64, 20).build());
+
         buildRows(left);
+
+        // Export / Import preset (clipboard).
+        addDrawableChild(ButtonWidget.builder(Text.literal("Экспорт"), b -> {
+            save();
+            if (this.client != null) {
+                this.client.keyboard.setClipboard(BoostConfigStore.export());
+                if (this.client.player != null)
+                    this.client.player.sendMessage(Text.literal("[Rustcraft] Пресет скопирован в буфер (RCB1:…)"), false);
+            }
+        }).dimensions(left, this.height - 52, 96, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Импорт"), b -> {
+            if (this.client != null) {
+                boolean ok = BoostConfigStore.importString(this.client.keyboard.getClipboard());
+                if (this.client.player != null)
+                    this.client.player.sendMessage(Text.literal(ok ? "[Rustcraft] Пресет импортирован" : "[Rustcraft] Ошибка импорта"), false);
+                reload();
+            }
+        }).dimensions(left + 104, this.height - 52, 96, 20).build());
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Save & Close"), b -> {
             save();
@@ -56,7 +86,7 @@ public class BoostSettingsScreen extends Screen {
     }
 
     private void buildRows(int left) {
-        int y = 76 - scroll;
+        int y = 104 - scroll;
 
         y = rowToggle(left, y, "Master", BoostConfig.enabled, v -> BoostConfig.enabled = v);
         y = rowToggle(left, y, "Entity culling", BoostConfig.cullEntities, v -> BoostConfig.cullEntities = v);
@@ -126,6 +156,12 @@ public class BoostSettingsScreen extends Screen {
         return Text.literal((active ? "● " : "○ ") + label);
     }
 
+    private Text taskText(TaskProfiles.Task t) {
+        boolean active = TaskProfiles.current == t;
+        String label = switch (t) { case PVP -> "PvP"; case STREAMER -> "Stream"; case SPEEDRUN -> "Speed"; case SERVER -> "Server"; case SCREENSHOTS -> "Shots"; };
+        return Text.literal((active ? "★" : "☆") + label);
+    }
+
     private Text toggle(String label, boolean on) {
         return Text.literal((on ? "✔ " : "✘ ") + label);
     }
@@ -144,6 +180,12 @@ public class BoostSettingsScreen extends Screen {
                 + "   Lithium: " + (BoostConfigStore.isLithiumLoaded() ? "✔" : "✘")
                 + "   FPS: " + (this.client != null ? this.client.getCurrentFps() : 0);
         ctx.drawCenteredTextWithShadow(this.textRenderer, Text.literal(compat), this.width / 2, 30, 0x8FA093);
+
+        // FPS Doctor diagnosis line.
+        if (this.client != null && this.client.world != null) {
+            FpsDoctor.Diagnosis d = FpsDoctor.diagnose(this.client);
+            ctx.drawCenteredTextWithShadow(this.textRenderer, Text.literal("▸ " + d.headline()), this.width / 2, 42, d.color());
+        }
         super.render(ctx, mouseX, mouseY, delta);
     }
 

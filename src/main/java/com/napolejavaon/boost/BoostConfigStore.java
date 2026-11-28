@@ -32,36 +32,48 @@ public final class BoostConfigStore {
             if (!Files.exists(PATH)) return;
             JsonObject o = GSON.fromJson(Files.readString(PATH), JsonObject.class);
             if (o == null) return;
-            BoostConfig.enabled = getBool(o, "enabled", BoostConfig.enabled);
-            BoostConfig.cullEntities = getBool(o, "cullEntities", BoostConfig.cullEntities);
-            BoostConfig.entityCullDistance = getInt(o, "entityCullDistance", BoostConfig.entityCullDistance);
-            BoostConfig.limitParticles = getBool(o, "limitParticles", BoostConfig.limitParticles);
-            BoostConfig.maxParticles = getInt(o, "maxParticles", BoostConfig.maxParticles);
-            BoostConfig.disableClouds = getBool(o, "disableClouds", BoostConfig.disableClouds);
-            BoostConfig.disableEntityShadows = getBool(o, "disableEntityShadows", BoostConfig.disableEntityShadows);
-            BoostConfig.minimizeBiomeBlend = getBool(o, "minimizeBiomeBlend", BoostConfig.minimizeBiomeBlend);
-            BoostConfig.lowMipmap = getBool(o, "lowMipmap", BoostConfig.lowMipmap);
-            BoostConfig.reduceEntityDistance = getBool(o, "reduceEntityDistance", BoostConfig.reduceEntityDistance);
-            BoostConfig.reduceSimulationDistance = getBool(o, "reduceSimulationDistance", BoostConfig.reduceSimulationDistance);
-            BoostConfig.simulationDistance = getInt(o, "simulationDistance", BoostConfig.simulationDistance);
-            BoostConfig.capMaxFps = getBool(o, "capMaxFps", BoostConfig.capMaxFps);
-            BoostConfig.disableViewBobbing = getBool(o, "disableViewBobbing", BoostConfig.disableViewBobbing);
-            BoostConfig.disableVsync = getBool(o, "disableVsync", BoostConfig.disableVsync);
-            BoostConfig.disableWeatherRender = getBool(o, "disableWeatherRender", BoostConfig.disableWeatherRender);
-            BoostConfig.adaptiveQuality = getBool(o, "adaptiveQuality", BoostConfig.adaptiveQuality);
-            BoostConfig.adaptiveThreshold = getInt(o, "adaptiveThreshold", BoostConfig.adaptiveThreshold);
-            BoostConfig.aggressiveCulling = getBool(o, "aggressiveCulling", BoostConfig.aggressiveCulling);
-            BoostConfig.dynamicRenderDistance = getBool(o, "dynamicRenderDistance", BoostConfig.dynamicRenderDistance);
-            BoostConfig.minRenderDistance = getInt(o, "minRenderDistance", BoostConfig.minRenderDistance);
-            BoostConfig.maxRenderDistance = getInt(o, "maxRenderDistance", BoostConfig.maxRenderDistance);
-            BoostConfig.targetFps = getInt(o, "targetFps", BoostConfig.targetFps);
-            BoostConfig.respectSodium = getBool(o, "respectSodium", BoostConfig.respectSodium);
+            readFrom(o);
         } catch (Exception ignored) {
         }
     }
 
+    private static void readFrom(JsonObject o) {
+        BoostConfig.enabled = getBool(o, "enabled", BoostConfig.enabled);
+        BoostConfig.cullEntities = getBool(o, "cullEntities", BoostConfig.cullEntities);
+        BoostConfig.entityCullDistance = getInt(o, "entityCullDistance", BoostConfig.entityCullDistance);
+        BoostConfig.limitParticles = getBool(o, "limitParticles", BoostConfig.limitParticles);
+        BoostConfig.maxParticles = getInt(o, "maxParticles", BoostConfig.maxParticles);
+        BoostConfig.disableClouds = getBool(o, "disableClouds", BoostConfig.disableClouds);
+        BoostConfig.disableEntityShadows = getBool(o, "disableEntityShadows", BoostConfig.disableEntityShadows);
+        BoostConfig.minimizeBiomeBlend = getBool(o, "minimizeBiomeBlend", BoostConfig.minimizeBiomeBlend);
+        BoostConfig.lowMipmap = getBool(o, "lowMipmap", BoostConfig.lowMipmap);
+        BoostConfig.reduceEntityDistance = getBool(o, "reduceEntityDistance", BoostConfig.reduceEntityDistance);
+        BoostConfig.reduceSimulationDistance = getBool(o, "reduceSimulationDistance", BoostConfig.reduceSimulationDistance);
+        BoostConfig.simulationDistance = getInt(o, "simulationDistance", BoostConfig.simulationDistance);
+        BoostConfig.capMaxFps = getBool(o, "capMaxFps", BoostConfig.capMaxFps);
+        BoostConfig.disableVsync = getBool(o, "disableVsync", BoostConfig.disableVsync);
+        BoostConfig.disableWeatherRender = getBool(o, "disableWeatherRender", BoostConfig.disableWeatherRender);
+        BoostConfig.adaptiveQuality = getBool(o, "adaptiveQuality", BoostConfig.adaptiveQuality);
+        BoostConfig.adaptiveThreshold = getInt(o, "adaptiveThreshold", BoostConfig.adaptiveThreshold);
+        BoostConfig.aggressiveCulling = getBool(o, "aggressiveCulling", BoostConfig.aggressiveCulling);
+        BoostConfig.dynamicRenderDistance = getBool(o, "dynamicRenderDistance", BoostConfig.dynamicRenderDistance);
+        BoostConfig.minRenderDistance = getInt(o, "minRenderDistance", BoostConfig.minRenderDistance);
+        BoostConfig.maxRenderDistance = getInt(o, "maxRenderDistance", BoostConfig.maxRenderDistance);
+        BoostConfig.targetFps = getInt(o, "targetFps", BoostConfig.targetFps);
+        BoostConfig.respectSodium = getBool(o, "respectSodium", BoostConfig.respectSodium);
+    }
+
     public static void save() {
         JsonObject o = new JsonObject();
+        writeTo(o);
+        try {
+            Files.createDirectories(PATH.getParent());
+            Files.writeString(PATH, GSON.toJson(o));
+        } catch (IOException ignored) {
+        }
+    }
+
+    private static void writeTo(JsonObject o) {
         o.addProperty("enabled", BoostConfig.enabled);
         o.addProperty("cullEntities", BoostConfig.cullEntities);
         o.addProperty("entityCullDistance", BoostConfig.entityCullDistance);
@@ -75,7 +87,6 @@ public final class BoostConfigStore {
         o.addProperty("reduceSimulationDistance", BoostConfig.reduceSimulationDistance);
         o.addProperty("simulationDistance", BoostConfig.simulationDistance);
         o.addProperty("capMaxFps", BoostConfig.capMaxFps);
-        o.addProperty("disableViewBobbing", BoostConfig.disableViewBobbing);
         o.addProperty("disableVsync", BoostConfig.disableVsync);
         o.addProperty("disableWeatherRender", BoostConfig.disableWeatherRender);
         o.addProperty("adaptiveQuality", BoostConfig.adaptiveQuality);
@@ -86,11 +97,6 @@ public final class BoostConfigStore {
         o.addProperty("maxRenderDistance", BoostConfig.maxRenderDistance);
         o.addProperty("targetFps", BoostConfig.targetFps);
         o.addProperty("respectSodium", BoostConfig.respectSodium);
-        try {
-            Files.createDirectories(PATH.getParent());
-            Files.writeString(PATH, GSON.toJson(o));
-        } catch (IOException ignored) {
-        }
     }
 
     private static boolean getBool(JsonObject o, String k, boolean def) {
@@ -99,5 +105,26 @@ public final class BoostConfigStore {
 
     private static int getInt(JsonObject o, String k, int def) {
         return o.has(k) ? o.get(k).getAsInt() : def;
+    }
+
+    /** Export current config as a shareable single-line string. */
+    public static String export() {
+        JsonObject o = new JsonObject();
+        writeTo(o);
+        return "RCB1:" + GSON.toJson(o);
+    }
+
+    /** Import a config string produced by export(). Returns true on success. */
+    public static boolean importString(String s) {
+        try {
+            if (s == null || !s.startsWith("RCB1:")) return false;
+            JsonObject o = GSON.fromJson(s.substring(5), JsonObject.class);
+            if (o == null) return false;
+            readFrom(o);
+            save();
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 }
