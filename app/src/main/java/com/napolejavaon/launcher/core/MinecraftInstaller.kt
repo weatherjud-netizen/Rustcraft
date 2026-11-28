@@ -19,11 +19,11 @@ class MinecraftInstaller(private val root: File) {
     val nativesDir = File(root, "natives").apply { mkdirs() }
 
     private val gson = Gson()
-    private const val MANIFEST_URL =
+    private val manifestUrl =
         "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
 
     fun fetchManifest(): VersionManifest =
-        gson.fromJson(Http.getString(MANIFEST_URL), VersionManifest::class.java)
+        gson.fromJson(Http.getString(manifestUrl), VersionManifest::class.java)
 
     fun listInstalled(): List<String> =
         versionsDir.listFiles()?.filter { it.isDirectory }?.map { it.name }?.sortedDescending() ?: emptyList()
