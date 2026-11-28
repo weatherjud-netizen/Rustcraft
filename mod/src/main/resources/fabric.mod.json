@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "rustcraft_boost",
+  "version": "${version}",
+  "name": "Rustcraft Boost",
+  "description": "Extreme FPS boost for Minecraft on Android: entity culling, particle limits, fast graphics, fog/clouds off, dynamic render distance. Author: NapoleonJavaON",
+  "authors": ["NapoleJavaON"],
+  "contact": {
+    "homepage": "https://github.com/weatherjud-netizen/Rustcraft"
+  },
+  "license": "MIT",
+  "icon": "assets/rustcraft_boost/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.napolejavaon.boost.RustcraftBoostClient"]
+  },
+  "mixins": ["rustcraft_boost.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
