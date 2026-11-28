@@ -81,7 +81,7 @@ public class RustcraftBoostClient implements ClientModInitializer {
         return BoostConfig.respectSodium && BoostConfigStore.isSodiumLoaded();
     }
 
-    private void applyOptions(GameOptions o) {
+    private static void applyOptions(GameOptions o) {
         if (BoostConfig.disableClouds) o.getCloudRenderMode().setValue(net.minecraft.client.option.CloudRenderMode.OFF);
         if (BoostConfig.disableEntityShadows) o.getEntityShadows().setValue(false);
         if (BoostConfig.minimizeBiomeBlend) o.getBiomeBlendRadius().setValue(0);
