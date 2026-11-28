@@ -8,18 +8,16 @@ import net.minecraft.text.Text;
 
 /**
  * In-game settings screen for Rustcraft Boost. Open with the G key.
- * Reflects Sodium/Lithium detection and lets the user toggle every boost.
- * Author: NapoleonJavaON
+ * Profiles (Extreme / Balanced / Custom), per-boost toggles, numeric fields,
+ * Sodium/Lithium status. Scrollable. Author: NapoleonJavaON
  */
 public class BoostSettingsScreen extends Screen {
 
     private final Screen parent;
-    private TextFieldWidget cullDist, maxParticles, targetFps, minRD, maxRD;
-    private int cull = BoostConfig.entityCullDistance;
-    private int parts = BoostConfig.maxParticles;
-    private int fps = BoostConfig.targetFps;
-    private int minrd = BoostConfig.minRenderDistance;
-    private int maxrd = BoostConfig.maxRenderDistance;
+    private int scroll = 0;
+    private static final int ROW = 24;
+
+    private TextFieldWidget cullDist, maxParticles, targetFps;
 
     public BoostSettingsScreen(Screen parent) {
         super(Text.literal("Rustcraft Boost — by NapoleonJavaON"));
@@ -29,76 +27,114 @@ public class BoostSettingsScreen extends Screen {
     @Override
     protected void init() {
         int cx = this.width / 2;
-        int y = 40;
-        boolean sodium = BoostConfigStore.isSodiumLoaded();
+        int left = cx - 100;
 
-        addDrawableChild(ButtonWidget.builder(toggle("Master", BoostConfig.enabled), b -> {
-            BoostConfig.enabled = !BoostConfig.enabled; b.setMessage(toggle("Master", BoostConfig.enabled));
-        }).dimensions(cx - 100, y, 200, 20).build()); y += 24;
+        // Profile row (fixed at top).
+        int py = 46;
+        addDrawableChild(ButtonWidget.builder(profileText(BoostProfiles.Profile.EXTREME), b -> {
+            BoostProfiles.apply(BoostProfiles.Profile.EXTREME);
+            reload();
+        }).dimensions(left, py, 64, 20).build());
+        addDrawableChild(ButtonWidget.builder(profileText(BoostProfiles.Profile.BALANCED), b -> {
+            BoostProfiles.apply(BoostProfiles.Profile.BALANCED);
+            reload();
+        }).dimensions(left + 68, py, 64, 20).build());
+        addDrawableChild(ButtonWidget.builder(profileText(BoostProfiles.Profile.CUSTOM), b -> {
+            BoostProfiles.current = BoostProfiles.Profile.CUSTOM;
+            reload();
+        }).dimensions(left + 136, py, 64, 20).build());
 
-        addDrawableChild(ButtonWidget.builder(toggle("Entity culling", BoostConfig.cullEntities), b -> {
-            BoostConfig.cullEntities = !BoostConfig.cullEntities; b.setMessage(toggle("Entity culling", BoostConfig.cullEntities));
-        }).dimensions(cx - 100, y, 200, 20).build()); y += 24;
+        buildRows(left);
 
-        cullDist = new TextFieldWidget(this.textRenderer, cx - 100, y, 200, 20, Text.literal("cull"));
-        cullDist.setText(String.valueOf(cull)); addDrawableChild(cullDist); y += 24;
+        addDrawableChild(ButtonWidget.builder(Text.literal("Save & Close"), b -> {
+            save();
+            this.client.setScreen(parent);
+        }).dimensions(left, this.height - 28, 200, 20).build());
+    }
 
-        addDrawableChild(ButtonWidget.builder(toggle("Limit particles", BoostConfig.limitParticles), b -> {
-            BoostConfig.limitParticles = !BoostConfig.limitParticles; b.setMessage(toggle("Limit particles", BoostConfig.limitParticles));
-        }).dimensions(cx - 100, y, 200, 20).build()); y += 24;
+    private void buildRows(int left) {
+        int y = 76 - scroll;
 
-        maxParticles = new TextFieldWidget(this.textRenderer, cx - 100, y, 200, 20, Text.literal("mp"));
-        maxParticles.setText(String.valueOf(parts)); addDrawableChild(maxParticles); y += 24;
+        y = rowToggle(left, y, "Master", BoostConfig.enabled, v -> BoostConfig.enabled = v);
+        y = rowToggle(left, y, "Entity culling", BoostConfig.cullEntities, v -> BoostConfig.cullEntities = v);
+        cullDist = rowField(left, y, "Cull distance", BoostConfig.entityCullDistance); y += ROW;
+        y = rowToggle(left, y, "Limit particles", BoostConfig.limitParticles, v -> BoostConfig.limitParticles = v);
+        maxParticles = rowField(left, y, "Max particles", BoostConfig.maxParticles); y += ROW;
+        y = rowToggle(left, y, "Clouds off", BoostConfig.disableClouds, v -> BoostConfig.disableClouds = v);
+        y = rowToggle(left, y, "Entity shadows off", BoostConfig.disableEntityShadows, v -> BoostConfig.disableEntityShadows = v);
+        y = rowToggle(left, y, "Minimal particles", BoostConfig.minimalParticles, v -> BoostConfig.minimalParticles = v);
+        y = rowToggle(left, y, "Low mipmap", BoostConfig.lowMipmap, v -> BoostConfig.lowMipmap = v);
+        y = rowToggle(left, y, "Reduce entity distance", BoostConfig.reduceEntityDistance, v -> BoostConfig.reduceEntityDistance = v);
 
-        addDrawableChild(ButtonWidget.builder(toggle("Clouds off", BoostConfig.disableClouds), b -> {
-            BoostConfig.disableClouds = !BoostConfig.disableClouds; b.setMessage(toggle("Clouds off", BoostConfig.disableClouds));
-        }).dimensions(cx - 100, y, 200, 20).build()); y += 24;
+        boolean sodiumOwns = BoostConfig.respectSodium && BoostConfigStore.isSodiumLoaded();
+        String dynLabel = "Dynamic render distance" + (sodiumOwns ? " (Sodium controls)" : "");
+        y = rowToggle(left, y, dynLabel, BoostConfig.dynamicRenderDistance, v -> BoostConfig.dynamicRenderDistance = v);
+        targetFps = rowField(left, y, "Target FPS", BoostConfig.targetFps);
+    }
 
-        addDrawableChild(ButtonWidget.builder(toggle("Entity shadows off", BoostConfig.disableEntityShadows), b -> {
-            BoostConfig.disableEntityShadows = !BoostConfig.disableEntityShadows; b.setMessage(toggle("Entity shadows off", BoostConfig.disableEntityShadows));
-        }).dimensions(cx - 100, y, 200, 20).build()); y += 24;
+    private interface BoolConsumer { void accept(boolean v); }
 
-        addDrawableChild(ButtonWidget.builder(toggle("Minimal particles", BoostConfig.minimalParticles), b -> {
-            BoostConfig.minimalParticles = !BoostConfig.minimalParticles; b.setMessage(toggle("Minimal particles", BoostConfig.minimalParticles));
-        }).dimensions(cx - 100, y, 200, 20).build()); y += 24;
+    private int rowToggle(int left, int y, String label, boolean on, BoolConsumer c) {
+        if (y + 20 >= this.height - 40) return y + ROW; // still create, just offscreen
+        addDrawableChild(ButtonWidget.builder(toggle(label, on), b -> {
+            c.accept(!on);
+            b.setMessage(toggle(label, !on));
+            BoostProfiles.current = BoostProfiles.Profile.CUSTOM;
+        }).dimensions(left, y, 200, 20).build());
+        return y + ROW;
+    }
 
-        // Dynamic render distance is disabled in UI when Sodium owns it.
-        addDrawableChild(ButtonWidget.builder(
-                toggle("Dynamic render distance" + (sodium && BoostConfig.respectSodium ? " (Sodium)" : ""), BoostConfig.dynamicRenderDistance),
-                b -> { BoostConfig.dynamicRenderDistance = !BoostConfig.dynamicRenderDistance; b.setMessage(toggle("Dynamic render distance", BoostConfig.dynamicRenderDistance)); }
-        ).dimensions(cx - 100, y, 200, 20).build()); y += 24;
+    private TextFieldWidget rowField(int left, int y, String label, int val) {
+        TextFieldWidget f = new TextFieldWidget(this.textRenderer, left, y, 200, 20, Text.literal(label));
+        f.setMaxLength(6);
+        f.setText(String.valueOf(val));
+        addDrawableChild(f);
+        return f;
+    }
 
-        targetFps = new TextFieldWidget(this.textRenderer, cx - 100, y, 200, 20, Text.literal("fps"));
-        targetFps.setText(String.valueOf(fps)); addDrawableChild(targetFps); y += 24;
-
-        addDrawableChild(ButtonWidget.builder(text("Save & Close"), b -> {
-            save(); this.client.setScreen(parent);
-        }).dimensions(cx - 100, this.height - 28, 200, 20).build());
+    private void reload() {
+        // Rebuild the screen to reflect a freshly applied profile.
+        if (this.client != null) this.client.setScreen(new BoostSettingsScreen(parent));
     }
 
     private void save() {
-        BoostConfig.entityCullDistance = parseInt(cullDist, cull);
-        BoostConfig.maxParticles = parseInt(maxParticles, parts);
-        BoostConfig.targetFps = parseInt(targetFps, fps);
+        BoostConfig.entityCullDistance = clamp(parseInt(cullDist, BoostConfig.entityCullDistance), 8, 256);
+        BoostConfig.maxParticles = clamp(parseInt(maxParticles, BoostConfig.maxParticles), 200, 20000);
+        BoostConfig.targetFps = clamp(parseInt(targetFps, BoostConfig.targetFps), 30, 240);
+        BoostProfiles.current = BoostProfiles.Profile.CUSTOM;
         BoostConfigStore.save();
     }
 
+    private int clamp(int v, int lo, int hi) { return Math.max(lo, Math.min(hi, v)); }
+
     private int parseInt(TextFieldWidget f, int def) {
+        if (f == null) return def;
         try { return Integer.parseInt(f.getText().trim()); } catch (Exception e) { return def; }
+    }
+
+    private Text profileText(BoostProfiles.Profile p) {
+        boolean active = BoostProfiles.current == p;
+        String label = switch (p) { case EXTREME -> "Extreme"; case BALANCED -> "Balanced"; case CUSTOM -> "Custom"; };
+        return Text.literal((active ? "● " : "○ ") + label);
     }
 
     private Text toggle(String label, boolean on) {
         return Text.literal((on ? "✔ " : "✘ ") + label);
     }
 
-    private Text text(String s) { return Text.literal(s); }
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+        scroll = Math.max(0, scroll - (int) (vertical * 12));
+        return true;
+    }
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         renderBackground(ctx, mouseX, mouseY, delta);
-        ctx.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 20, 0x3DDC84);
-        String compat = "Sodium: " + (BoostConfigStore.isSodiumLoaded() ? "yes" : "no")
-                + "  |  Lithium: " + (BoostConfigStore.isLithiumLoaded() ? "yes" : "no");
+        ctx.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 18, 0x3DDC84);
+        String compat = "Sodium: " + (BoostConfigStore.isSodiumLoaded() ? "✔" : "✘")
+                + "   Lithium: " + (BoostConfigStore.isLithiumLoaded() ? "✔" : "✘")
+                + "   FPS: " + (this.client != null ? this.client.getCurrentFps() : 0);
         ctx.drawCenteredTextWithShadow(this.textRenderer, Text.literal(compat), this.width / 2, 30, 0x8FA093);
         super.render(ctx, mouseX, mouseY, delta);
     }

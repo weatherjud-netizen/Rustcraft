@@ -1,0 +1,55 @@
+package com.napolejavaon.boost;
+
+/**
+ * One-tap performance profiles. Author: NapoleonJavaON
+ */
+public final class BoostProfiles {
+
+    public enum Profile { EXTREME, BALANCED, CUSTOM }
+
+    public static Profile current = Profile.CUSTOM;
+
+    private BoostProfiles() {}
+
+    public static void apply(Profile p) {
+        current = p;
+        switch (p) {
+            case EXTREME -> {
+                BoostConfig.enabled = true;
+                BoostConfig.cullEntities = true;
+                BoostConfig.entityCullDistance = 32;
+                BoostConfig.limitParticles = true;
+                BoostConfig.maxParticles = 1500;
+                BoostConfig.disableClouds = true;
+                BoostConfig.disableEntityShadows = true;
+                BoostConfig.minimizeBiomeBlend = true;
+                BoostConfig.minimalParticles = true;
+                BoostConfig.lowMipmap = true;
+                BoostConfig.reduceEntityDistance = true;
+                BoostConfig.dynamicRenderDistance = true;
+                BoostConfig.minRenderDistance = 3;
+                BoostConfig.maxRenderDistance = 8;
+                BoostConfig.targetFps = 60;
+            }
+            case BALANCED -> {
+                BoostConfig.enabled = true;
+                BoostConfig.cullEntities = true;
+                BoostConfig.entityCullDistance = 64;
+                BoostConfig.limitParticles = true;
+                BoostConfig.maxParticles = 4000;
+                BoostConfig.disableClouds = true;
+                BoostConfig.disableEntityShadows = true;
+                BoostConfig.minimizeBiomeBlend = true;
+                BoostConfig.minimalParticles = false;
+                BoostConfig.lowMipmap = false;
+                BoostConfig.reduceEntityDistance = false;
+                BoostConfig.dynamicRenderDistance = true;
+                BoostConfig.minRenderDistance = 6;
+                BoostConfig.maxRenderDistance = 16;
+                BoostConfig.targetFps = 60;
+            }
+            case CUSTOM -> { /* keep user values */ }
+        }
+        BoostConfigStore.save();
+    }
+}
